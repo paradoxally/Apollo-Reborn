@@ -85,6 +85,12 @@ static NSURLRequest *ApolloWebJSONRequestMarkingTriedRoutes(NSURLRequest *reques
     (void)triedMask;
     return request;
 }
+// Reddit Tracking (#1816) and the key-free friend write (#1787) are tested on
+// their own; here they pass every request through untouched.
+static id ApolloRedditTrackingTokenParameters(id parameters) { return parameters; }
+static BOOL ApolloWebJSONSendFriendWrite(RDKClient *client, id username, BOOL add, id completion, id *outTask) {
+    (void)client; (void)username; (void)add; (void)completion; (void)outTask; return NO;
+}
 // PRODUCTION_HOOK
 
 static void Check(BOOL condition, NSString *message) {

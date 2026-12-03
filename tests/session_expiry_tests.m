@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import "ApolloWebJSONRoutes.h"
+#import "ApolloRedditTokenMint.h"
 // Intentional no-op: the harness links no logging, so log lines from the code
 // under test are dropped at every level; no check depends on log output.
 #define ApolloLog(...) do { if (NO) NSLog(__VA_ARGS__); } while (0)
@@ -76,6 +77,10 @@ static void ApolloWebJSONRecordRateLimit(NSString *username, NSURLRequest *reque
 static void ApolloWebJSONNoteWebBearerResponse(NSURLRequest *request, NSHTTPURLResponse *http) { (void)request; (void)http; }
 BOOL ApolloWebJSONPathNeedsWebBearer(NSString *path) { (void)path; return NO; }
 void ApolloWebJSONInvalidateOAuthBearerForAccount(NSString *username, NSString *bearer) { (void)username; (void)bearer; }
+// Only reached on a bearer route's 401, and ApolloWebJSONRouteFromURL above marks no route.
+BOOL ApolloRedditTokenRejected(NSString *username, ApolloRedditTokenClient client, NSString *bearer, BOOL backOff) {
+    (void)username; (void)client; (void)bearer; (void)backOff; return NO;
+}
 static void require(BOOL okay) { if (!okay) { NSLog(@"FAIL"); abort(); } }
 static NSHTTPURLResponse *response(NSInteger status, NSString *mime) {
     return [[NSHTTPURLResponse alloc] initWithURL:[NSURL URLWithString:@"https://www.reddit.com/api/me.json"] statusCode:status HTTPVersion:@"HTTP/1.1" headerFields:@{@"Content-Type":mime}];

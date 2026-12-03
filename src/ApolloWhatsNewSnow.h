@@ -1,14 +1,14 @@
 #import <UIKit/UIKit.h>
 
-// Snowy look for the 4.2.0 What's New sheet (December 2026): the header shows
+// Snowy look for the 4.6.0 What's New sheet (December 2026): the header shows
 // Ye Snow Guardian (Apollo's own snowman icon) instead of the current app icon,
 // snow falls gently behind the text for as long as the sheet is up, and the
 // Continue button and the header icon wear a cap of snow. Only that version's
 // sheet gets it, and the sheet itself is shown once per version, so each user
 // sees it once. Delete this file, ApolloWhatsNewSnow.m, the Makefile line and
-// the calls in ApolloWhatsNew.xm once 4.2.0 is no longer the current release.
+// the calls in ApolloWhatsNew.xm once 4.6.0 is no longer the current release.
 //
-// Same shape as ApolloWhatsNewHalloween (3.9.0 / 4.0.1): no hooks, settings or
+// Same shape as ApolloWhatsNewHalloween (3.23.0 / 4.0.1): no hooks, settings or
 // global state. The overlays ignore touches and accessibility.
 //
 // Called from ApolloWhatsNew.xm (Objective-C++), defined in plain ObjC, so the
@@ -19,7 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 
-// YES only for the snowy release ("4.2.0").
+// YES only for the snowy release ("4.6.0").
 BOOL ApolloWhatsNewSnowWantedForVersion(NSString *version);
 
 // Ye Snow Guardian, the snowman icon that ships inside Apollo itself (Qi Sandor,

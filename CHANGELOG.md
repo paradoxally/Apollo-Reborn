@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.6.0] - 2026-12-03
+
+### Features
+
+- Add Reddit's **For You** feed to Home: pick **For You** at the top of Home's **Sort by…** menu and Home shows Reddit's personalized feed with Apollo's normal post cards. Picking any other sort turns it off, and the choice is remembered. An account signed in with an API key goes through a one-time web sign-in first, the same one Polls use ([#1641](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1641): @jordanearle)
+- Answer more of an **API-Key-Free** account's reads from Reddit's GraphQL API, which Reddit counts separately from the 100 requests every ten minutes the account's other reads share. Post and subreddit lookups, a subreddit's posts and details, threads and their "load more" all go through it, and a subreddit's next page keeps loading while the rest of the account waits out a rate limit. Turn it on under **Settings > Apollo Reborn > Accounts & API Keys > Routes > GraphQL (Beta) > Use GraphQL**; it's off by default ([#1811](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1811): @DeltAndy123, [#1818](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1818): @icpryde)
+- Add a **Reddit Tracking** screen under **Settings > Apollo Reborn > Privacy**. Apollo no longer sends the same device ID with every account's sign-in, and Reddit's visitor cookies no longer ride along on an account's requests; **Send Device ID** and **Keep Reddit Cookies** bring each back. Signing in another **API-Key-Free** account now clears the previous one's Reddit site data too, and the **User Agent** field gets a picker: Default, Safari for this device, or your own ([#1816](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1816): @icpryde)
+- Fold every list in **Filters & Blocks**: Filtered Keywords, Filtered Subreddits, Blocked Users, Subreddit-Specific Filters and Subreddit Name Filters each open from a heading row with a count, and the Add row stays reachable when a list is folded. Every add prompt works the same way, **Tag Filters** shows NSFW, Spoiler and **Customize by Subreddit** only while it's on, and footers are no longer cut off after two lines ([#1822](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1822): @icpryde)
+- Say when **Reddit has suspended the account**: a red banner shows "Reddit suspended u/name" with the time left, and tapping it opens Reddit's notice. On a suspended **API-Key-Free** account, the rate limit Reddit puts on it now reads "Reddit limits suspended accounts" instead of a plain rate-limit toast. The banner's ••• offers **Remind Me in a Week** and **Don't Remind Me Again** ([#1772](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1772): @icpryde)
+- Add **Mark Stickied Posts Read** under **Settings > General > Mark Read / Hiding Posts**, so Mark Read on Scroll marks stickied posts read too. It's off by default ([#1795](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1795): @icpryde)
+- Add a **feed sidebar** on the **iPhone Duo** open flat in landscape: Home, Popular, All, your favorite subreddits and the users you follow sit beside the feed, and tapping one switches the feed in place ([#1765](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1765): @IllIIllIllIllII)
+- Play **GIF galleries** in the feed's swipe-through gallery, muted and looping, instead of a still three-image collage. They follow the **Autoplay GIFs/Videos** setting ([#1776](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1776): @IllIIllIllIllII)
+- Show **Friends**, the **flair picker** and a subreddit's **Bans**, **Mutes**, **Approved Submitters** and **Removal Reasons** as rounded, inset cards on iOS 26, like Settings ([#1819](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1819): @IllIIllIllIllII)
+- Give this release's **What's New** sheet a snowy look: snow falls behind the text, Ye Snow Guardian sits in the header, and snow settles on the icon and the Continue button ([#1825](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1825): @icpryde, #102: @paradoxally)
+
+### Fixes
+
+- Let **API-Key-Free** accounts that Reddit asks for a captcha post again: the post is sent again with the website's own token, which isn't asked for one, instead of failing as a "Server Error" every time. Image posts report their result, and sidebar widgets, your own flair, modmail and moderator lists keep working a day after sign-in ([#1793](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1793): @icpryde)
+- Wait for Reddit's rate limit to reset before loading a list's **next page** on an **API-Key-Free** account, instead of showing a "Loading next page failed" banner on every scroll. The page loads by itself when the limit ends ([#1788](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1788): @icpryde)
+- Make **Add Friend** and **Remove Friend** stick on **API-Key-Free** accounts instead of undoing themselves after a relaunch ([#1792](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1792): @icpryde)
+- Load **flair emojis** on **API-Key-Free** accounts in subreddits that don't let users set their own flair, without loading a hidden Reddit page for each one ([#1806](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1806): @DeltAndy123)
+- Keep **subreddit icons** after a relaunch instead of half of them turning back into placeholders and being fetched again ([#1803](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1803): @DeltAndy123)
+- Load the web **Chat** hub the first time the Inbox opens instead of at every launch, which loaded reddit.com/chat in a hidden page for several seconds ([#1812](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1812): @DeltAndy123)
+- Swipe the **Liquid Glass formatting bar** in the composer sideways from anywhere on it, including with left and right swipes disabled, instead of going Back or Forward ([#1799](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1799): @icpryde)
+- Hide the header and tab bar when scrolling **Friends'** Posts and Comments and **Traffic Stats**, with their tab strips moving along ([#1814](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1814): @IllIIllIllIllII)
+- Keep **Find in Comments** intact after a cancelled swipe back on Liquid Glass, including on iOS 27.2 ([#1808](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1808): @IllIIllIllIllII)
+- Hide the **Find in Comments** match count with the search bar when it scrolls away, instead of leaving it over the comments ([#1809](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1809): @IllIIllIllIllII)
+- Fix missing and double-thick **feed separators** around pinned posts that **Community Highlights** moves into its carousel ([#1807](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1807): @IllIIllIllIllII)
+- Keep a hidden **Moderator Posts** feed hidden when tapping **Edit** in the subreddit list, without leaving a gap in the favorites below it ([#1775](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1775): @IllIIllIllIllII)
+- Fix a **crash** on the **iPhone Duo** when unfolding during Find in Comments ([#1778](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1778): @IllIIllIllIllII)
+- Keep the **iPhone Duo** feed scrolling after a fold or rotation and a swipe back, instead of freezing until a tab switch ([#1813](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1813): @IllIIllIllIllII)
+- Bring back the **iPhone Duo** rail's ••• button after closing Find in Comments ([#1805](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1805): @IllIIllIllIllII)
+- Fit **Friends** and **Traffic Stats** beside the folded **iPhone Duo**'s side rail instead of running under it ([#1815](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1815): @IllIIllIllIllII)
+
 ## [v4.5.0] - 2026-11-25
 
 ### Features
@@ -1824,6 +1858,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.6.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.5.0...v1.15.11_4.6.0
 [v4.5.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.4.0...v1.15.11_4.5.0
 [v4.4.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.3.1...v1.15.11_4.4.0
 [v4.3.1]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.3.0...v1.15.11_4.3.1

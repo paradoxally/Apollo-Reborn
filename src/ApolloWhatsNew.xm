@@ -118,7 +118,7 @@ static const CGFloat kScrolledBottomClearance = kBottomFadeHeight - kContinueBut
     // 3.23.0 and 4.0.1 only: a Halloween look (ApolloWhatsNewHalloween.m) with a
     // pumpkin-orange accent, Count Helios in the header and a flock of bats.
     _halloween = ApolloWhatsNewHalloweenWantedForVersion(ApolloWhatsNewCurrentVersion());
-    // 4.2.0 only: a snowy look (ApolloWhatsNewSnow.m) with Ye Snow Guardian in
+    // 4.6.0 only: a snowy look (ApolloWhatsNewSnow.m) with Ye Snow Guardian in
     // the header, snow falling behind the text and snow on the icon and button.
     _snowy = ApolloWhatsNewSnowWantedForVersion(ApolloWhatsNewCurrentVersion());
 

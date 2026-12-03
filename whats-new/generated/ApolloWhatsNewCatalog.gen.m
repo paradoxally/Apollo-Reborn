@@ -42,6 +42,7 @@ static const ApolloWhatsNewReleaseEntry kWhatsNewReleases[] = {
     { "4.3.0", "What's New in Apollo Reborn" },
     { "4.4.0", "What's New in Apollo Reborn" },
     { "4.5.0", "What's New in Apollo Reborn" },
+    { "4.6.0", "What's New in Apollo Reborn" },
 };
 
 static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
@@ -195,6 +196,10 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.5.0", "list.bullet.indent", "Menus with Submenus", "On Liquid Glass, sort time ranges, Delete and more open in place instead of a new menu." },
     { "4.5.0", "key.fill", "Sign-In That Finishes", "Signing in with your own API key now completes, whatever its redirect URI." },
     { "4.5.0", "play.rectangle.fill", "Videos That Play", "Reddit videos Reddit refuses to load now play with sound instead of hanging." },
+    { "4.6.0", "sparkles", "For You on Home", "Pick For You in Home's sort menu for Reddit's personalized feed, in Apollo's post cards." },
+    { "4.6.0", "line.horizontal.3.decrease.circle", "Tidier Filters & Blocks", "Every list folds and shows its count, and adding works the same everywhere." },
+    { "4.6.0", "hand.raised.fill", "Less Tracking", "Apollo stops sending the same device ID and Reddit cookies with every account." },
+    { "4.6.0", "paperplane.fill", "API-Key-Free Posting", "Accounts Reddit asks for a captcha can post again, and image posts report their result." },
 };
 
 static NSString *S(const char *value) { return [NSString stringWithUTF8String:value]; }

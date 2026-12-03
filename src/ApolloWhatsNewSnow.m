@@ -1,4 +1,4 @@
-// ApolloWhatsNewSnow — snowy look for the 4.2.0 What's New sheet (Ye Snow
+// ApolloWhatsNewSnow — snowy look for the 4.6.0 What's New sheet (Ye Snow
 // Guardian icon, falling snow, snow caps). See ApolloWhatsNewSnow.h for when it
 // applies and how to remove it.
 //
@@ -23,7 +23,7 @@
 
 // The snowy release (December 2026).
 static NSArray<NSString *> *ApolloWhatsNewSnowVersions(void) {
-    return @[ @"4.2.0" ];
+    return @[ @"4.6.0" ];
 }
 
 BOOL ApolloWhatsNewSnowWantedForVersion(NSString *version) {

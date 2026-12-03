@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "version": "4.6.0",
+  "headline": "What's New in Apollo Reborn",
+  "items": [
+    { "icon": "sparkles", "title": "For You on Home", "subtitle": "Pick For You in Home's sort menu for Reddit's personalized feed, in Apollo's post cards." },
+    { "icon": "line.horizontal.3.decrease.circle", "title": "Tidier Filters & Blocks", "subtitle": "Every list folds and shows its count, and adding works the same everywhere." },
+    { "icon": "hand.raised.fill", "title": "Less Tracking", "subtitle": "Apollo stops sending the same device ID and Reddit cookies with every account." },
+    { "icon": "paperplane.fill", "title": "API-Key-Free Posting", "subtitle": "Accounts Reddit asks for a captcha can post again, and image posts report their result." }
+  ]
+}

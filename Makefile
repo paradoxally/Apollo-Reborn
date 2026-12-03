@@ -79,6 +79,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloDevvitPosts.xm \
     $(SRC_DIR)/ApolloWhatsNew.xm \
     $(SRC_DIR)/ApolloWhatsNewHalloween.m \
+    $(SRC_DIR)/ApolloWhatsNewSnow.m \
     $(WHATS_NEW_GEN_M) \
     $(SRC_DIR)/Tweak.xm \
     $(SRC_DIR)/ApolloCommon.m \
@@ -231,6 +232,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloPostedCommentInsert.xm \
     $(SRC_DIR)/ApolloLoadMoreComments.xm \
     $(SRC_DIR)/ApolloCommentSubmitFailure.xm \
+    $(SRC_DIR)/ApolloPostSubmitFailure.xm \
     $(SRC_DIR)/ApolloLiveCommentsFollow.xm \
     $(SRC_DIR)/ApolloCommentNavigationModel.m \
     $(SRC_DIR)/ApolloCommentNavigator.xm \
@@ -473,6 +475,9 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/settings/TranslationSettingsViewController.m \
     $(SRC_DIR)/settings/SavedCategoriesViewController.m \
     $(SRC_DIR)/TagFiltersViewController.m \
+    $(SRC_DIR)/ApolloTagFilterStore.m \
+    $(SRC_DIR)/ApolloFilterAddPrompt.m \
+    $(SRC_DIR)/ApolloFilterText.m \
     $(SRC_DIR)/ApolloPostFilterStore.m \
     $(SRC_DIR)/ApolloPostFilters.xm \
     $(SRC_DIR)/ApolloFiltersBlocksInject.xm \

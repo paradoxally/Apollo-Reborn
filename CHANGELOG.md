@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.6.1] - 2026-12-06
+
+### Features
+
+- Add **Show Hidden Posts** so posts you hid show up again in a subreddit's own feed, while Home, Popular, All and multireddits keep hiding them. It also brings back posts hidden by Hide Read Posts, Auto Hide Read Posts and Reddit's "hide posts I voted on" options; a subreddit's ••• menu turns it on or off for that subreddit, and **Remember Per Subreddit** keeps that choice after Apollo quits. It's off by default under **Settings > General > Mark Read / Hiding Posts > Subreddit Feeds**, for signed-in accounts with an API key ([#1760](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1760): @Tokahiro, @icpryde)
+- Add Liquid Glass versions of Qi Sandor's **Ye Snow Guardian** and **Gingerbread George** to the **Classics** app icons, and show them in the Christmas Daily Spotlight in place of the Ultra ones ([#1830](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1830): @IllIIllIllIllII)
+
+### Fixes
+
+- Show Reddit's **content warning** when you open a subreddit Reddit puts one in front of, such as r/Drugs, and accept it with **Continue**, instead of "Couldn't load posts" every time until you accepted it on Reddit's website. After **Not Now**, **View Warning** in the feed opens it again ([#1796](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1796): @icpryde)
+- Show a removed, deleted or hidden post's text in **Hidden & Deleted**, on its card and above its comments, instead of a blank space. Hidden & Deleted now also loads on **API-Key-Free** accounts, and says when Reddit couldn't be asked instead of "No hidden or deleted posts found" ([#1828](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1828): @icpryde)
+- Fix a **crash** on iPad when you tap Share in the **YouTube player**'s long-press menu; the share sheet now opens in the middle of the screen ([#1832](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1832): @icpryde)
+- Make **Apollo Reborn's settings rows** the same height as Apollo's own at every text size on the classic look, instead of shorter rows at larger text sizes and on iPad ([#1823](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1823): @IllIIllIllIllII)
+- Keep the **Settings** page you opened, and your place on it, when you fold or unfold the **iPhone Duo**, instead of the closed iPhone Duo going back to the Settings list and the page coming back several rows off ([#1833](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1833): @icpryde)
+
 ## [v4.6.0] - 2026-12-03
 
 ### Features
@@ -1858,6 +1873,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.6.1]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.0...v1.15.11_4.6.1
 [v4.6.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.5.0...v1.15.11_4.6.0
 [v4.5.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.4.0...v1.15.11_4.5.0
 [v4.4.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.3.1...v1.15.11_4.4.0

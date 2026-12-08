@@ -41,10 +41,26 @@
 }
 @end
 
+@interface UIView : NSObject
+@property (nonatomic, strong) id window;
+@property (nonatomic, weak) UIView *superview;
+- (BOOL)isDescendantOfView:(UIView *)view;
+@end
+@implementation UIView
+- (BOOL)isDescendantOfView:(UIView *)view {
+    for (UIView *ancestor = self; ancestor; ancestor = ancestor.superview) {
+        if (ancestor == view) return YES;
+    }
+    return NO;
+}
+@end
+
 @interface UIViewController : NSObject
 @property (nonatomic, copy) NSString *kind;
 @property (nonatomic, copy) NSString *title;
 @property (nonatomic, strong) UINavigationItem *navigationItem;
+@property (nonatomic, strong) UIView *view;
+@property (nonatomic, getter=isViewLoaded) BOOL viewLoaded;
 @end
 @implementation UIViewController
 @end
@@ -55,9 +71,11 @@
 @property (nonatomic, strong) id tabBarController;
 @property (nonatomic, weak) ApolloDuoSplitState *duoState;
 @property (nonatomic) BOOL lastPushAnimated;
+@property (nonatomic, readonly) UIViewController *topViewController;
 - (void)pushViewController:(UIViewController *)page animated:(BOOL)animated;
 @end
 @implementation UINavigationController
+- (UIViewController *)topViewController { return self.viewControllers.lastObject; }
 - (void)pushViewController:(UIViewController *)page animated:(BOOL)animated {
     self.viewControllers = [self.viewControllers arrayByAddingObject:page];
     self.lastPushAnimated = animated;
@@ -135,6 +153,10 @@ static void ApolloDuoSplitNavigateProfile(__unused ApolloDuoSplitState *state,
 }
 
 static BOOL ApolloDuoSplitRouteSettingsRedditContent(__unused ApolloDuoSplitState *state, __unused UIViewController *page, __unused BOOL animated) { return NO; }
+static double now;
+static double CACurrentMediaTime(void) { return now; }
+#define ApolloLog(...) ((void)0)
+// INCLUDE_PRODUCTION_LINK_SOURCE
 static void ApolloDuoResumeVideosAfterMove(__unused NSArray *controllers) {}
 static NSUInteger PromoteProfile(ApolloDuoSplitState *state) {
     UINavigationController *outer = state.outer;
@@ -326,6 +348,82 @@ static void CheckGallerySidebar(void) {
     Check(ApolloDuoGallerySidebarAction(NO, YES, NO) == 0, @"ordinary detail pages leave the sidebar alone");
 }
 
+// Search split with a subreddit open in the detail column: a link tapped
+// inside that subreddit (a Community Highlights card) is noted just before
+// Apollo's router pushes the post onto the tab's outer stack.
+static ApolloDuoSplitState *SearchWithDetail(UIView **sourceOut) {
+    ApolloDuoSplitState *state = Posts();
+    state.kind = @"search";
+    state.feed = nil;
+    UIViewController *subreddit = Page(@"posts");
+    subreddit.view = [UIView new];
+    subreddit.viewLoaded = YES;
+    state.secondary.viewControllers = @[subreddit];
+    UIView *card = [UIView new];
+    card.superview = subreddit.view;
+    card.window = [NSObject new];
+    *sourceOut = card;
+    return state;
+}
+
+static void CheckLinkSource(void) {
+    now = 100.0;
+    UIView *card = nil;
+    ApolloDuoSplitState *state = SearchWithDetail(&card);
+    UIViewController *post = Page(@"comments");
+    ApolloDuoSplitNoteLinkSource(card);
+    Check(ApolloDuoSplitRoutePush(state.outer, post, YES), @"a link from the detail page is handled by routing");
+    Check(state.secondary.viewControllers.lastObject == post && state.secondary.lastPushAnimated,
+          @"a link from the detail page pushes onto that page, animated as asked");
+    // Back on the subreddit, so only a used-up note can refuse the next push.
+    state.secondary.viewControllers = @[state.secondary.viewControllers.firstObject];
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, Page(@"comments"), YES),
+          @"a note is used up by the push it routed");
+
+    state = SearchWithDetail(&card);
+    ApolloDuoSplitNoteLinkSource(card);
+    now = 102.5;
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO) && state.secondary.viewControllers.count == 1,
+          @"a note older than two seconds is ignored");
+    now = 101.0;
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO), @"a stale note is cleared, not kept for later");
+
+    now = 200.0;
+    state = SearchWithDetail(&card);
+    ApolloDuoSplitNoteLinkSource(card);
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.secondary, post, NO),
+          @"pushes onto a column, not the outer stack, are left alone");
+    Check(ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO),
+          @"a push onto another stack does not use up the note");
+
+    UIView *sidebarRow = [UIView new];
+    sidebarRow.window = [NSObject new];
+    state = SearchWithDetail(&card);
+    ApolloDuoSplitNoteLinkSource(sidebarRow);
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO), @"a link from outside the detail page keeps sidebar routing");
+
+    state = SearchWithDetail(&card);
+    card.window = nil;
+    ApolloDuoSplitNoteLinkSource(card);
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO), @"a source no longer on screen is ignored");
+
+    state = SearchWithDetail(&card);
+    state.secondary.topViewController.viewLoaded = NO;
+    ApolloDuoSplitNoteLinkSource(card);
+    Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO), @"a detail page without a loaded view is ignored");
+
+    for (int variant = 0; variant < 3; variant++) {
+        state = SearchWithDetail(&card);
+        if (variant == 0) state.feed = [UINavigationController new];
+        if (variant == 1) state.changing = YES;
+        if (variant == 2) state.split = nil;
+        ApolloDuoSplitNoteLinkSource(card);
+        Check(!ApolloDuoSplitPushOntoLinkSource(state, state.outer, post, NO) && state.secondary.viewControllers.count == 1,
+              variant == 0 ? @"the Posts split keeps opening links beside the feed"
+              : variant == 1 ? @"a split mid-change is left alone" : @"a closed split is left alone");
+    }
+}
+
 int main(void) {
     @autoreleasepool {
         landscape = NO;
@@ -419,6 +517,7 @@ int main(void) {
         CheckProfileOwnership();
         CheckAccountsRemoval();
         CheckGallerySidebar();
+        CheckLinkSource();
         printf("%lu checks, %lu failures\n", (unsigned long)checks, (unsigned long)failures);
         return failures ? 1 : 0;
     }

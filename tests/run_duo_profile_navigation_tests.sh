@@ -30,7 +30,10 @@ update = section('        BOOL postsOpen =', '            // Search stays full-w
 routing = section('static BOOL ApolloDuoSplitRoutePush(', '    if (state.feed && !state.changing) {')
 # Older prefixes used animated only in the unextracted generic routing tail.
 routing = routing.replace('BOOL animated) {', '__unused BOOL animated) {', 1)
+link_start = source.index('static __weak UIView *sDuoSplitLinkSourceView;')
+link_source = source[link_start:source.index('\n}', source.index('static BOOL ApolloDuoSplitPushOntoLinkSource(')) + 2]
 test = (root / 'tests/duo_profile_navigation_tests.m').read_text()
+test = test.replace('// INCLUDE_PRODUCTION_LINK_SOURCE', link_source)
 test = test.replace('// INCLUDE_PRODUCTION_PROFILE_PROMOTION', promotion)
 test = test.replace('// INCLUDE_PRODUCTION_UPDATE_DECISION', 'BOOL postsOpen =' + update + '\n    }')
 test = test.replace('// INCLUDE_PRODUCTION_PROFILE_ROUTING',

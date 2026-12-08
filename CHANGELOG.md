@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.6.2] - 2026-12-08
+
+### Features
+
+- Ask **Vote in Apollo?** the first time an open poll is tapped while **Polls** is off, instead of going straight to reddit.com in the in-app browser, where a poll in a private subreddit showed "Page not found". **Turn On Polls** turns the setting on and shows the poll's Vote button right away; **Open in Browser** keeps the old behavior and doesn't ask again ([#1863](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1863): @IllIIllIllIllII)
+
+### Fixes
+
+- Fix a **crash** when a comment is tapped just as the comment list changes, and a **crash** on the next keystroke after picking a u/ or r/ suggestion in the **composer** ([#1849](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1849): @icpryde)
+- Show each subreddit's own posts with **Use GraphQL (Beta)** on, instead of the first subreddit's posts under the second one's name, and draw GIFs in comments instead of "[Unknown Image]" ([#1842](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1842): @icpryde)
+- Say "No posts to show. u/name may keep their posts hidden." on someone else's empty **Posts** list, since Reddit returns nothing for profiles that hide their posts, and "No posts in this time range" for a short Top or Controversial range, the same as Comments ([#1864](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1864): @icpryde)
+- Play **GIFs and videos** at the top of a post and in the feed again with **iPad Layout** on, instead of leaving them on the blurred preview ([#1848](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1848): @icpryde)
+- Keep **iPad Layout**'s tabs when Tab Bar Position was set to Bottom, start the page below the tabs in portrait, and put a search button in the tabs' row on the Search tab instead of a field under them ([#1868](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1868), [#1867](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1867), [#1869](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1869): @IllIIllIllIllII)
+- Give a held post or comment the highlight for Apollo's own light or dark mode with a **custom theme**, instead of the other mode's color when Apollo and the iPhone disagree ([#1865](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1865): @IllIIllIllIllII)
+- Check **For You**, not Best, in Home's sort menu on the classic look while For You is the Home feed ([#1850](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1850): @IllIIllIllIllII)
+- Let a pinch in **Gallery View** zoom out even when its first finger started a swipe back to the feed ([#1852](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1852): @IllIIllIllIllII)
+- Fix the unfolded **iPhone Duo** in landscape: Gallery View fills the screen while the Feed Sidebar slides away, a Community Highlights card opens its post on top of the subreddit so Back returns to it, a profile's ••• and Accounts buttons sit below a Live Activity, and each Interface settings section keeps its own note after a tab switch ([#1851](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1851), [#1855](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1855), [#1853](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1853), [#1873](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1873): @IllIIllIllIllII)
+
 ## [v4.6.1] - 2026-12-06
 
 ### Features
@@ -1873,6 +1891,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.6.2]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.1...v1.15.11_4.6.2
 [v4.6.1]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.0...v1.15.11_4.6.1
 [v4.6.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.5.0...v1.15.11_4.6.0
 [v4.5.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.4.0...v1.15.11_4.5.0

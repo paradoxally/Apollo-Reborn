@@ -23,6 +23,7 @@ on:
     # this list must be mirrored into that workflow's paths-ignore.
     paths:
       - 'src/**'                              # tweak source
+      - 'modules/**'                          # submodules and vendored libs built into the tweak (a pointer bump shows up as modules/<name>)
       - 'widgets/**'                          # injected Reborn widget extension
       - 'openin-extension/**'                 # injected OpenIn dylib subproject
       - 'safari-extension/**'                 # Safari extension overlay assets

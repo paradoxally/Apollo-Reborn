@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.6.3] - 2026-12-11
+
+### Fixes
+
+- Give a **video or GIF held in the feed** the same menu you get when you hold it inside the post: **Copy Link**, **Save Video** and **Share**, or **Copy GIF**, **Save GIF** and **Share** for a GIF, instead of Apollo's older four-item menu. Copy Link and Share now give the post's v.redd.it link instead of the silent playback file, and a GIF another site has since removed is copied, shared and saved from Reddit's own copy ([#1879](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)
+- Open **Gallery View**'s menu again when you hold a picture right after closing its menu, instead of ignoring every hold for the next 1-2 seconds on iPhone with Liquid Glass ([#1879](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)
+- Fix the **iPad tabs** with Liquid Glass: **Profile Picture Tab Icon** shows your avatar instead of the account name, **Icon-Only Tab Bar** is offered, the top tabs slide away and come back with the header under **Hide Header on Scroll**, and the selected top tab takes your theme's accent instead of system blue. The bottom tabs are now the same bar iPhone uses, so **Hide Style** (Fade, Down and Minimize on iPad), badges and **Swipe Tab Bar to Navigate** work as they do on iPhone ([#1870](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1870): @IllIIllIllIllII)
+- Line up **Community Highlights** with the post column on the unfolded **iPhone Duo** with **Focused** on, instead of spanning the whole feed; it follows the Original/Focused toggle, rotation and folding ([#1876](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1876): @IllIIllIllIllII)
+
 ## [v4.6.2] - 2026-12-08
 
 ### Features
@@ -1891,6 +1900,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.6.3]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.2...v1.15.11_4.6.3
 [v4.6.2]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.1...v1.15.11_4.6.2
 [v4.6.1]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.0...v1.15.11_4.6.1
 [v4.6.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.5.0...v1.15.11_4.6.0

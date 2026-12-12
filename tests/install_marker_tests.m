@@ -44,8 +44,12 @@ static void TestUnreadableSDKWritesNothing(NSUserDefaults *defaults) {
     CHECK(StoredMarker(defaults) == nil, @"no classic marker invented from SDK 0");
 
     CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0"), @"glass recorded");
-    CHECK(!ApolloInstallMarkerRecord(defaults, 0, YES, @"v4.7.0"), @"a later unreadable SDK keeps the last marker");
-    CHECK([StoredMarker(defaults)[ApolloInstallMarkerGlassBuildKey] isEqual:@YES], @"glass marker kept, got %@", StoredMarker(defaults));
+    CHECK(ApolloInstallMarkerRecord(defaults, 0, YES, @"v4.7.0"), @"a later unreadable SDK removes the earlier marker");
+    CHECK(StoredMarker(defaults) == nil, @"no earlier launch's marker describes this one, got %@", StoredMarker(defaults));
+    CHECK(ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0"), @"classic recorded");
+    CHECK(ApolloInstallMarkerRecord(defaults, 0, YES, @"v4.7.0"), @"an unreadable SDK removes a classic marker too");
+    CHECK(StoredMarker(defaults) == nil, @"stale classic marker removed");
+    CHECK(!ApolloInstallMarkerRecord(defaults, 0, YES, @"v4.7.0"), @"nothing left to remove writes nothing");
     CHECK(ApolloInstallMarkerRecord(defaults, 0x00130000, NO, @"v4.7.0"), @"SDK 19 glass patch on an older OS records");
     CHECK([StoredMarker(defaults)[ApolloInstallMarkerGlassBuildKey] isEqual:@YES], @"SDK 19 is a glass build even without a glass runtime");
 }

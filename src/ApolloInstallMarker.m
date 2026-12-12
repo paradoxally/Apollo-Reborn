@@ -7,7 +7,11 @@ NSString *const ApolloInstallMarkerGlassRuntimeKey = @"glassRuntime";
 NSString *const ApolloInstallMarkerVersionKey = @"version";
 
 BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, uint32_t linkedSDKVersion, BOOL glassRuntime, NSString *version) {
-    if (linkedSDKVersion == 0) return NO;
+    if (linkedSDKVersion == 0) {
+        if (![defaults objectForKey:UDKeyInstalledBuildMarker]) return NO;
+        [defaults removeObjectForKey:UDKeyInstalledBuildMarker];
+        return YES;
+    }
     NSDictionary *marker = @{
         ApolloInstallMarkerGlassBuildKey: @(ApolloSDKIsLiquidGlassBuild(linkedSDKVersion)),
         ApolloInstallMarkerGlassRuntimeKey: @(glassRuntime),

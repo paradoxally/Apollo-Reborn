@@ -797,8 +797,12 @@ static void ApolloInitializeLiquidGlassMode(void) {
         [defaults registerDefaults:@{ UDKeyLiquidGlassEnabled: @YES }];
         BOOL requestedGlass = [defaults boolForKey:UDKeyLiquidGlassEnabled];
         if (ApolloInstallMarkerRecord(defaults, sdkVersion, glassRuntime, @(TWEAK_VERSION))) {
-            ApolloLog(@"[LiquidGlassMode] Recorded install marker glassBuild=%d glassRuntime=%d version=%s",
-                      ApolloSDKIsLiquidGlassBuild(sdkVersion), glassRuntime, TWEAK_VERSION);
+            if (sdkVersion) {
+                ApolloLog(@"[LiquidGlassMode] Recorded install marker glassBuild=%d glassRuntime=%d version=%s",
+                          ApolloSDKIsLiquidGlassBuild(sdkVersion), glassRuntime, TWEAK_VERSION);
+            } else {
+                ApolloLog(@"[LiquidGlassMode] Removed install marker: linked SDK unreadable");
+            }
         }
 
         // Scope the override to Apollo's main bundle. A host such as

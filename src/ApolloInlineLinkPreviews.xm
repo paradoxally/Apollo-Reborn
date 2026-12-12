@@ -2799,28 +2799,6 @@ static ASDisplayNode *ApolloLPEnclosingCellNode(ASDisplayNode *node) {
     return nil;
 }
 
-// Pre-stamp a cell's link-button descendants with the correct area so the
-// first background-thread measurement (which may race ahead of supernode
-// chain attachment) sees the right area without walking. Called from the
-// CommentCellNode / CommentsHeaderCellNode didLoad hooks below.
-static void ApolloLPStampLinkButtonAreaInTree(ASDisplayNode *root, ApolloLPArea area) {
-    if (!root) return;
-    Class linkButtonCls = ApolloClassLinkButtonNode;
-    if (!linkButtonCls) return;
-    if ([root isMemberOfClass:linkButtonCls]) {
-        NSNumber *existing = objc_getAssociatedObject(root, &kApolloLinkPreviewAreaKey);
-        if (![existing isKindOfClass:[NSNumber class]]) {
-            objc_setAssociatedObject(root, &kApolloLinkPreviewAreaKey, @(area), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        }
-    }
-    NSArray *subnodes = nil;
-    @try { subnodes = root.subnodes; }
-    @catch (__unused NSException *e) { subnodes = nil; }
-    for (ASDisplayNode *child in subnodes) {
-        ApolloLPStampLinkButtonAreaInTree(child, area);
-    }
-}
-
 // A link counts toward the "collapse multi-link comments to compact" threshold
 // only if it would actually render a preview card: a valid http(s) URL that is
 // not handed off to another renderer (inline media, ImageChest albums, Twitter).
@@ -2839,10 +2817,9 @@ static BOOL ApolloLPURLEligibleForPreviewCard(NSURL *url) {
 }
 
 // Count eligible preview links beneath a node (called on a comment cell).
-// Mirrors the subnode walk in ApolloLPStampLinkButtonAreaInTree. Intentionally
-// not cached: Texture reuses ASCellNode instances for different comments, so a
-// per-cell cached count could leak across reuse. Comment trees are small, so a
-// fresh walk at layout time is cheap and always correct.
+// Intentionally not cached: Texture reuses ASCellNode instances for different
+// comments, so a per-cell cached count could leak across reuse. Comment trees
+// are small, so a fresh walk at layout time is cheap and always correct.
 static NSUInteger ApolloLPCountEligiblePreviewLinksInTree(ASDisplayNode *root) {
     if (!root) return 0;
     Class linkButtonCls = ApolloClassLinkButtonNode;
@@ -5603,6 +5580,11 @@ static void ApolloLPKickWeakCachedPreviewRefetch(NSURL *url, ApolloLinkPreview *
     // Walk up and cache the area so subsequent measurements never have to
     // guess. This is the primary belt for the vote-time race; the dispatched
     // re-resolve in ApolloLPAreaForLinkButton is the suspenders.
+    //
+    // Not gated on the preview mode, so a button loaded while previews were
+    // off already has its area when they are turned on. A subnode walk from
+    // the owning cell's didLoad is not needed on top: Texture loads subnode
+    // views before the parent's didLoad, so this has already run by then.
     ApolloLPArea resolved = ApolloLPAreaBody;
     if (ApolloLPResolveAreaByWalk((ASDisplayNode *)self, &resolved, NULL)) {
         NSNumber *existing = objc_getAssociatedObject(self, &kApolloLinkPreviewAreaKey);
@@ -5668,38 +5650,6 @@ static void ApolloLPKickWeakCachedPreviewRefetch(NSURL *url, ApolloLinkPreview *
     ApolloLPScheduleOverflowHeightCheck((ASDisplayNode *)self, @"tweet-info");
 }
 
-%end
-
-// V17: pre-stamp area on link buttons inside a cell so the first
-// background-thread measurement of a freshly-recreated cell (e.g. after a
-// vote) does not race the supernode chain attachment. Comment cells stamp
-// Comments; the OP-selftext header and feed post cells stamp Body (issue #318).
-%hook _TtC6Apollo15CommentCellNode
-- (void)didLoad {
-    %orig;
-    ApolloLPStampLinkButtonAreaInTree((ASDisplayNode *)self, ApolloLPAreaComments);
-}
-%end
-
-%hook _TtC6Apollo22CommentsHeaderCellNode
-- (void)didLoad {
-    %orig;
-    ApolloLPStampLinkButtonAreaInTree((ASDisplayNode *)self, ApolloLPAreaBody);
-}
-%end
-
-%hook _TtC6Apollo17LargePostCellNode
-- (void)didLoad {
-    %orig;
-    ApolloLPStampLinkButtonAreaInTree((ASDisplayNode *)self, ApolloLPAreaBody);
-}
-%end
-
-%hook _TtC6Apollo19CompactPostCellNode
-- (void)didLoad {
-    %orig;
-    ApolloLPStampLinkButtonAreaInTree((ASDisplayNode *)self, ApolloLPAreaBody);
-}
 %end
 
 %ctor {

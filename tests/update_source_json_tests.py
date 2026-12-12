@@ -19,6 +19,12 @@ gen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
 
 CONFIG = json.loads((REPO / "distribution" / "config.json").read_text(encoding="utf-8"))
+# The fixtures follow the configured cutoff, so the test checks the real
+# boundary rather than one fixed release line's version numbers.
+LAST_SIX = CONFIG["distribution"]["twoBuildsAfter"]
+_major, _minor = (int(part) for part in LAST_SIX.split(".")[:2])
+FIRST_TWO = f"{_major}.{_minor + 1}.0"
+BETA_TWO = f"{_major}.{_minor + 1}.1-beta1"
 DOWNLOAD = "https://github.com/Apollo-Reborn/Apollo-Reborn/releases/download"
 SUFFIXES = ["", "-NOEXTENSIONS", "-GLASS", "-GLASS-NOEXTENSIONS", "-GLASSICONS", "-GLASSICONS-NOEXTENSIONS"]
 
@@ -48,11 +54,11 @@ def release(tweak: str, published: str, suffixes: list[str]) -> dict:
     }
 
 
-# 4.0.0 predates the GLASS Icons IPAs; 4.2.0 is the last six-IPA release.
+# 4.0.0 predates the GLASS Icons IPAs; LAST_SIX is the last six-IPA release.
 OLD = release("4.0.0", "2026-09-01T00:00:00Z", SUFFIXES[:4])
-SIX = release("4.2.0", "2026-12-04T00:00:00Z", SUFFIXES)
-# After 4.2.0 the two Liquid Glass builds take the plain names.
-TWO = release("4.3.0", "2027-01-10T00:00:00Z", ["", "-NOEXTENSIONS"])
+SIX = release(LAST_SIX, "2026-12-04T00:00:00Z", SUFFIXES)
+# After LAST_SIX the two Liquid Glass builds take the plain names.
+TWO = release(FIRST_TWO, "2027-01-10T00:00:00Z", ["", "-NOEXTENSIONS"])
 
 
 def variant(output: str) -> dict:
@@ -92,31 +98,31 @@ gen.validate_config(CONFIG)
 
 # Releases that carry a variant's own IPA keep serving it.
 releases = [OLD, SIX]
-check(asset_name(releases, "apps.json", SIX) == "Apollo-Reborn-4.2.0.ipa", "4.2.0 Standard source keeps its own IPA")
-check(asset_name(releases, "apps_glass.json", SIX) == "Apollo-Reborn-4.2.0-GLASS.ipa",
-      "4.2.0 Apollo Reborn source keeps the -GLASS IPA")
+check(asset_name(releases, "apps.json", SIX) == f"Apollo-Reborn-{LAST_SIX}.ipa", f"{LAST_SIX} Standard source keeps its own IPA")
+check(asset_name(releases, "apps_glass.json", SIX) == f"Apollo-Reborn-{LAST_SIX}-GLASS.ipa",
+      f"{LAST_SIX} Apollo Reborn source keeps the -GLASS IPA")
 check(asset_name(releases, "apps_glass_icons.json", OLD) is None,
       "a release before the last GLASS Icons IPA gets no stand-in")
 manifest, _ = generate(releases)
-check(manifest["release"]["tweakVersion"] == "4.2.0", "six-IPA release still drives the manifest")
+check(manifest["release"]["tweakVersion"] == LAST_SIX, "six-IPA release still drives the manifest")
 check(all("replacedBy" not in entry for entry in manifest["variants"].values()),
       "no manifest entry is marked replaced while every IPA ships")
 
 # A two-IPA release after the last six-IPA release.
 releases = [OLD, SIX, TWO]
 expected = {
-    "apps.json": "Apollo-Reborn-4.3.0.ipa",
-    "apps_glass_icons.json": "Apollo-Reborn-4.3.0.ipa",
-    "apps_glass.json": "Apollo-Reborn-4.3.0.ipa",
-    "apps_noext.json": "Apollo-Reborn-4.3.0-NOEXTENSIONS.ipa",
-    "apps_noext_glass_icons.json": "Apollo-Reborn-4.3.0-NOEXTENSIONS.ipa",
-    "apps_noext_glass.json": "Apollo-Reborn-4.3.0-NOEXTENSIONS.ipa",
+    "apps.json": f"Apollo-Reborn-{FIRST_TWO}.ipa",
+    "apps_glass_icons.json": f"Apollo-Reborn-{FIRST_TWO}.ipa",
+    "apps_glass.json": f"Apollo-Reborn-{FIRST_TWO}.ipa",
+    "apps_noext.json": f"Apollo-Reborn-{FIRST_TWO}-NOEXTENSIONS.ipa",
+    "apps_noext_glass_icons.json": f"Apollo-Reborn-{FIRST_TWO}-NOEXTENSIONS.ipa",
+    "apps_noext_glass.json": f"Apollo-Reborn-{FIRST_TWO}-NOEXTENSIONS.ipa",
 }
 for output, name in expected.items():
-    check(asset_name(releases, output, TWO) == name, f"4.3.0 {output} serves {name}")
+    check(asset_name(releases, output, TWO) == name, f"{FIRST_TWO} {output} serves {name}")
 
 manifest, sources = generate(releases)
-check(manifest["release"]["tweakVersion"] == "4.3.0", "two-IPA release drives the manifest")
+check(manifest["release"]["tweakVersion"] == FIRST_TWO, "two-IPA release drives the manifest")
 check(set(manifest["variants"]) == {
     "standard", "noExtensions", "glass", "noExtensionsGlass", "glassIcons", "noExtensionsGlassIcons",
 }, "manifest keeps all six keys for installed builds")
@@ -132,27 +138,27 @@ check(replaced == {
 check(manifest["variants"]["standard"]["sourceURL"].endswith("/apps.json"),
       "a retired entry keeps its own source URL")
 check(manifest["variants"]["standard"]["assetName"] == manifest["variants"]["glass"]["assetName"]
-      == "Apollo-Reborn-4.3.0.ipa", "Standard updaters download the Apollo Reborn IPA")
+      == f"Apollo-Reborn-{FIRST_TWO}.ipa", "Standard updaters download the Apollo Reborn IPA")
 
 standard = sources["apps.json"]["apps"][0]
-check(standard["version"] == "4.3.0" and standard["downloadURL"].endswith("/Apollo-Reborn-4.3.0.ipa"),
-      "Standard source advertises 4.3.0 Apollo Reborn")
+check(standard["version"] == FIRST_TWO and standard["downloadURL"].endswith(f"/Apollo-Reborn-{FIRST_TWO}.ipa"),
+      f"Standard source advertises {FIRST_TWO} Apollo Reborn")
 check(standard["name"] == "Apollo Reborn", "Standard source's app is named Apollo Reborn")
 news = {item["identifier"]: item["title"] for item in sources["apps.json"]["news"]}
-check(news["v1.15.11_4.3.0"].endswith("(Apollo Reborn)") and news["v1.15.11_4.2.0"].endswith("(Standard)"),
+check(news[f"v1.15.11_{FIRST_TWO}"].endswith("(Apollo Reborn)") and news[f"v1.15.11_{LAST_SIX}"].endswith("(Standard)"),
       "Standard source news names the build each release shipped")
 icons_news = [item["identifier"] for item in sources["apps_glass_icons.json"]["news"]]
 check("v1.15.11_4.0.0" not in icons_news, "GLASS Icons source gets no news for releases before it existed")
 
-# Without the cutoff, a plain 4.3.0 name would read as an unpatched Standard IPA.
+# Without the cutoff, a plain FIRST_TWO name would read as an unpatched Standard IPA.
 no_cutoff = copy.deepcopy(CONFIG)
 del no_cutoff["distribution"]["twoBuildsAfter"]
-check(asset_name(releases, "apps.json", TWO, no_cutoff) == "Apollo-Reborn-4.3.0.ipa"
+check(asset_name(releases, "apps.json", TWO, no_cutoff) == f"Apollo-Reborn-{FIRST_TWO}.ipa"
       and asset_name(releases, "apps_glass.json", TWO, no_cutoff) is None,
-      "the cutoff is what makes plain 4.3.0 names the Apollo Reborn builds")
+      f"the cutoff is what makes plain {FIRST_TWO} names the Apollo Reborn builds")
 
-beta = release("4.3.1-beta1", "2027-02-01T00:00:00Z", ["", "-NOEXTENSIONS"])
-check(asset_name(releases + [beta], "apps_glass.json", beta) == "Apollo-Reborn-4.3.1-beta1.ipa",
+beta = release(BETA_TWO, "2027-02-01T00:00:00Z", ["", "-NOEXTENSIONS"])
+check(asset_name(releases + [beta], "apps_glass.json", beta) == f"Apollo-Reborn-{BETA_TWO}.ipa",
       "a suffixed version after the cutoff still names the Apollo Reborn build")
 
 bad_cutoff = copy.deepcopy(CONFIG)

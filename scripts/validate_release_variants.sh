@@ -197,7 +197,7 @@ require_no_extensions_variant() {
     fi
 }
 
-# The plain file names carried unpatched IPAs up to 4.2.0, so check the patch.
+# The plain file names carried unpatched IPAs up to 4.6.3, so check the patch.
 require_liquid_glass_binary() {
     local ipa="$1"
     local name="$2"

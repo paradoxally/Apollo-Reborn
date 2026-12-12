@@ -209,7 +209,7 @@ WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 STANDARD_IPA="${WORK_DIR}/${BASE_NAME}.ipa"
 NOEXT_IPA="${WORK_DIR}/${BASE_NAME}-NOEXTENSIONS.ipa"
-# Up to 4.2.0 these were -GLASS and -GLASS-NOEXTENSIONS beside unpatched IPAs
+# Up to 4.6.3 these were -GLASS and -GLASS-NOEXTENSIONS beside unpatched IPAs
 # with these names; update_source_json.py tells them apart by version.
 GLASS_IPA="${OUTPUT_DIR}/${BASE_NAME}.ipa"
 NOEXT_GLASS_IPA="${OUTPUT_DIR}/${BASE_NAME}-NOEXTENSIONS.ipa"

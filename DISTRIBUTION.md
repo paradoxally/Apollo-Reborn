@@ -11,7 +11,7 @@ Internally they are still the Liquid Glass builds: they are stamped `glass` and 
 
 Both keep the stock app's minimum iOS, so they install wherever the stock app does. The patch stamps the iOS 27.1 SDK, but Liquid Glass only turns on with iOS 26 or later. On iOS 26 and 27, single-screen devices can switch back to the classic look in Settings → Apollo Reborn → Interface → Appearance (`ApolloLiquidGlassCanToggle()`); the iPhone Duo always uses Liquid Glass.
 
-Releases up to 4.2.0 shipped six IPAs: these two as `-GLASS` and `-GLASS-NOEXTENSIONS`, beside unpatched Standard and No Extensions IPAs under the plain names, and the GLASS Icons IPAs (`-GLASSICONS`, `-GLASSICONS-NOEXTENSIONS`). `distribution.twoBuildsAfter` in [distribution/config.json](distribution/config.json) (`4.2.0`) tells the source generator which meaning a plain name has. The Standard, No Extensions and GLASS Icons sources still work and now install the matching build; see [Retired sources](#retired-sources).
+Releases up to 4.6.3 shipped six IPAs: these two as `-GLASS` and `-GLASS-NOEXTENSIONS`, beside unpatched Standard and No Extensions IPAs under the plain names, and the GLASS Icons IPAs (`-GLASSICONS`, `-GLASSICONS-NOEXTENSIONS`). `distribution.twoBuildsAfter` in [distribution/config.json](distribution/config.json) (`4.6.3`) tells the source generator which meaning a plain name has. The Standard, No Extensions and GLASS Icons sources still work and now install the matching build; see [Retired sources](#retired-sources).
 
 The GitHub release tag still includes the supported Apollo base version
 (`v<apollo>_<tweak>`, for example `v1.15.11_3.0.0`), but the IPA asset names

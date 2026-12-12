@@ -45,6 +45,13 @@ static BOOL ApolloDuoRailDualDisplays(void) {
     return ApolloDisplayScreensAreDual(a.width, a.height, b.width, b.height);
 }
 
+// Only a regular iPhone is known never to show the trailing rail. iPad keeps
+// the geometry tests, so a pad layout that matches them still behaves as before.
+static BOOL ApolloDuoRailIsRegularPhone(void) {
+    return !ApolloDeviceIsDuo()
+        && UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone;
+}
+
 static int ApolloDuoRailModeForTabs(UITabBarController *tabs) {
     // Regular phones are always Phone mode, whatever the window geometry.
     if (!ApolloDeviceIsDuo()) return ApolloDuoModePhone;
@@ -61,6 +68,9 @@ static int ApolloDuoRailModeForTabs(UITabBarController *tabs) {
 }
 
 static int ApolloDuoRailCurrentMode(void) {
+    // ApolloDuoRailSync stores a mode only on Duo, and ApolloDuoRailModeForTabs
+    // answers Phone elsewhere, so skip the tab bar lookup (hot: every table layout).
+    if (!ApolloDeviceIsDuo()) return ApolloDuoModePhone;
     UITabBarController *tabs = (UITabBarController *)ApolloMainTabBarController();
     NSNumber *stored = objc_getAssociatedObject(tabs, &kApolloDuoRailModeKey);
     if (stored) return stored.intValue;
@@ -110,6 +120,7 @@ BOOL ApolloDuoAllowsTabBarScrollHiding(void) {
 }
 
 BOOL ApolloDuoRailHasVisibleSideBar(void) {
+    if (ApolloDuoRailIsRegularPhone()) return NO;
     UITabBarController *tabs = (UITabBarController *)ApolloMainTabBarController();
     if (![tabs isKindOfClass:UITabBarController.class] || !tabs.isViewLoaded) return NO;
     UITabBar *bar = tabs.tabBar;
@@ -225,15 +236,16 @@ static BOOL ApolloDuoCoverShouldApplyForTabs(UITabBarController *tabs) {
 }
 
 BOOL ApolloDuoCoverChromeIsActive(void) {
+    if (ApolloDuoRailIsRegularPhone()) return NO;
     UITabBarController *tabs = (UITabBarController *)ApolloMainTabBarController();
     return ApolloDuoCoverShouldApplyForTabs(tabs);
 }
 
 BOOL ApolloDuoUsesCoverContentInsets(void) {
+    if (!ApolloDeviceIsDuo()
+        || UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return NO;
     UITabBarController *tabs = (id)ApolloMainTabBarController();
-    return ApolloDeviceIsDuo()
-        && UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone
-        && [tabs isKindOfClass:UITabBarController.class] && tabs.isViewLoaded
+    return [tabs isKindOfClass:UITabBarController.class] && tabs.isViewLoaded
         && !ApolloDuoSplitIsUnfolded();
 }
 

@@ -754,7 +754,10 @@ static NSArray<UIBarButtonItem *> *ApolloActionsWithoutDuoFeedControls(UINavigat
 }
 
 static BOOL ApolloActionsHasTrailingTabRail(void) {
-    if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return NO;
+    // Only Duo shows a trailing rail on a phone; skip the tab bar lookup
+    // elsewhere (hot: every cell highlight/selection and Profile scroll).
+    if (!ApolloDeviceIsDuo()
+        || UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return NO;
     UITabBarController *tabs = (UITabBarController *)ApolloMainTabBarController();
     if (![tabs isKindOfClass:UITabBarController.class] || !tabs.isViewLoaded) return NO;
     UITabBar *bar = tabs.tabBar;
@@ -971,6 +974,8 @@ static UIColor *ApolloActionsProfileCellNativeColor(UITableViewCell *cell) {
 }
 
 static void ApolloActionsClipProfileSelection(UITableViewCell *cell) {
+    // Without a trailing rail nothing was clipped, so there is nothing to restore.
+    if (!ApolloDeviceIsDuo()) return;
     UIView *selection = cell.selectedBackgroundView;
     if (!selection) return;
     SEL nodeSelector = NSSelectorFromString(@"node");
@@ -1018,7 +1023,8 @@ static void ApolloActionsRestoreProfileCellBackground(UITableViewCell *cell) {
 }
 
 static void ApolloActionsClearDuoProfileTrailingCells(UIViewController *controller) {
-    if (!IsLiquidGlass() || !controller.isViewLoaded) return;
+    // Off Duo no cell is ever given a rail background, so the restore pass is a no-op.
+    if (!ApolloDeviceIsDuo() || !IsLiquidGlass() || !controller.isViewLoaded) return;
     UITableView *table = ApolloActionsProfileTable(controller.view, 5);
     for (UITableViewCell *cell in table.visibleCells) ApolloActionsClipProfileSelection(cell);
     BOOL trailingRail = ApolloActionsHasTrailingTabRail();

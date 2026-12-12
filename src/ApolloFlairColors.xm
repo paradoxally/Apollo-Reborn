@@ -80,6 +80,9 @@ static char kApolloFlairNodeResolvedTextKey;
 // Guards the re-tag/recolor pass inside the setBackgroundColor: chokepoint so a
 // nested background/text write can't re-enter it.
 static char kApolloFlairReentrancyKey;
+// Attached to each flair content text node: @[measured attributedText, height].
+// The string is held so its address can't be reused by a different string.
+static char kApolloFlairMeasuredHeightKey;
 
 #pragma mark - Fallback cache (text -> colors)
 
@@ -189,6 +192,26 @@ static NSArray *ApolloFlairSwiftArrayIvar(id node, const char *name) {
     } @catch (__unused NSException *exception) {
     }
     return nil;
+}
+
+// Resolved once in %ctor; FlairNode layout runs per pass on several threads.
+static Class sApolloFlairNodeClass;
+static ptrdiff_t sApolloFlairContentNodesOffset = -1;
+static ptrdiff_t sApolloFlairIsForAlertOffset = -1;
+
+static NSArray *ApolloFlairContentNodes(id node) {
+    if (sApolloFlairContentNodesOffset < 0 || object_getClass(node) != sApolloFlairNodeClass) {
+        return ApolloFlairSwiftArrayIvar(node, "contentNodes");
+    }
+    id object = (__bridge id)*(void **)((uint8_t *)(__bridge void *)node + sApolloFlairContentNodesOffset);
+    return [object isKindOfClass:[NSArray class]] ? object : nil;
+}
+
+static BOOL ApolloFlairNodeIsForAlert(id node) {
+    if (sApolloFlairIsForAlertOffset < 0 || object_getClass(node) != sApolloFlairNodeClass) {
+        return ApolloReadBoolIvar(node, "isForAlert", NO);
+    }
+    return *((uint8_t *)(__bridge void *)node + sApolloFlairIsForAlertOffset) != 0;
 }
 
 #pragma mark - Recovery (Mantle deserialization)
@@ -308,6 +331,43 @@ static void ApolloFlairSetBackground(id node, UIColor *background) {
     ((void (*)(id, SEL, BOOL))objc_msgSend)(node, @selector(setClipsToBounds:), YES);
 }
 
+static NSCache<NSAttributedString *, NSNumber *> *sApolloFlairTextHeightCache;
+
+static CGFloat ApolloFlairMeasureTextHeight(NSAttributedString *text) {
+    __block CGFloat maxLineHeight = 0.0;
+    [text enumerateAttribute:NSFontAttributeName
+                     inRange:NSMakeRange(0, text.length)
+                     options:0
+                  usingBlock:^(id value, __unused NSRange range, __unused BOOL *stop) {
+        if ([value isKindOfClass:[UIFont class]]) {
+            maxLineHeight = MAX(maxLineHeight, [(UIFont *)value lineHeight]);
+        }
+    }];
+
+    CGRect bounds = [text boundingRectWithSize:CGSizeMake(CGFLOAT_MAX, CGFLOAT_MAX)
+                                      options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading
+                                      context:nil];
+    return ceil(MAX(maxLineHeight, bounds.size.height));
+}
+
+// Texture text nodes keep every string they are given as an immutable copy, so
+// a recolor, theme or Dynamic Type change always arrives as a new object. Keying
+// on identity re-measures exactly then. Apollo also rebuilds flair nodes when a
+// cell is recreated, so a miss falls back to a cache keyed on the string's
+// contents: NSAttributedString equality covers fonts and colors too. Both stores
+// are thread-safe (atomic association, NSCache) because layout runs off the
+// main thread as well.
+static CGFloat ApolloFlairCachedTextHeight(id contentNode, NSAttributedString *text) {
+    NSArray *entry = objc_getAssociatedObject(contentNode, &kApolloFlairMeasuredHeightKey);
+    if (entry.count == 2 && entry[0] == text) return [entry[1] doubleValue];
+
+    NSNumber *cached = [sApolloFlairTextHeightCache objectForKey:text];
+    CGFloat height = cached ? cached.doubleValue : ApolloFlairMeasureTextHeight(text);
+    if (!cached) [sApolloFlairTextHeightCache setObject:@(height) forKey:text];
+    objc_setAssociatedObject(contentNode, &kApolloFlairMeasuredHeightKey, @[text, @(height)], OBJC_ASSOCIATION_RETAIN);
+    return height;
+}
+
 static CGFloat ApolloFlairMaxTextHeight(NSArray *contentNodes) {
     if (![contentNodes isKindOfClass:[NSArray class]]) return 0.0;
 
@@ -315,22 +375,7 @@ static CGFloat ApolloFlairMaxTextHeight(NSArray *contentNodes) {
     for (id contentNode in contentNodes) {
         id attributed = ApolloFlairPerformObject(contentNode, @selector(attributedText));
         if (![attributed isKindOfClass:[NSAttributedString class]] || [(NSAttributedString *)attributed length] == 0) continue;
-
-        NSAttributedString *text = (NSAttributedString *)attributed;
-        __block CGFloat maxLineHeight = 0.0;
-        [text enumerateAttribute:NSFontAttributeName
-                         inRange:NSMakeRange(0, text.length)
-                         options:0
-                      usingBlock:^(id value, __unused NSRange range, __unused BOOL *stop) {
-            if ([value isKindOfClass:[UIFont class]]) {
-                maxLineHeight = MAX(maxLineHeight, [(UIFont *)value lineHeight]);
-            }
-        }];
-
-        CGRect bounds = [text boundingRectWithSize:CGSizeMake(CGFLOAT_MAX, CGFLOAT_MAX)
-                                          options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading
-                                          context:nil];
-        maxHeight = MAX(maxHeight, ceil(MAX(maxLineHeight, bounds.size.height)));
+        maxHeight = MAX(maxHeight, ApolloFlairCachedTextHeight(contentNode, (NSAttributedString *)attributed));
     }
     return maxHeight;
 }
@@ -348,9 +393,9 @@ static void ApolloFlairFixMaxHeight(id node, id layoutSpec) {
     // FlairNode's layout (sub_10056fd54) only caps maxHeight (16pt) for the
     // non-alert stack; alert flairs get setFlexWrap:YES and no cap at all.
     // Swift ivars have an EMPTY ObjC type encoding, so read the Bool byte directly.
-    if (ApolloReadBoolIvar(node, "isForAlert", NO)) return;
+    if (ApolloFlairNodeIsForAlert(node)) return;
 
-    NSArray *contentNodes = ApolloFlairSwiftArrayIvar(node, "contentNodes");
+    NSArray *contentNodes = ApolloFlairContentNodes(node);
     CGFloat textHeight = ApolloFlairMaxTextHeight(contentNodes);
     if (textHeight <= 0.0) return;
 
@@ -446,7 +491,7 @@ static void ApolloFlairApply(id node, BOOL allowTextRecolor) {
     // revert to Apollo's default grey after the app returned from background,
     // because the content text nodes get rebuilt and our recolor was blocked.
     if (allowTextRecolor) {
-        NSArray *contentNodes = ApolloFlairSwiftArrayIvar(node, "contentNodes");
+        NSArray *contentNodes = ApolloFlairContentNodes(node);
         ApolloFlairRecolorTextNodes(contentNodes, textColor);
     }
 }
@@ -591,7 +636,7 @@ static void ApolloFlairRecoverForModel(id model, NSDictionary *json) {
     // waiting for a scroll. Idempotent; reentrancy-guarded.
     if (!objc_getAssociatedObject(self, &kApolloFlairReentrancyKey)) {
         objc_setAssociatedObject(self, &kApolloFlairReentrancyKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        NSArray *contentNodes = ApolloFlairSwiftArrayIvar(self, "contentNodes");
+        NSArray *contentNodes = ApolloFlairContentNodes(self);
         UIColor *memoText = objc_getAssociatedObject(self, &kApolloFlairNodeResolvedTextKey);
         ApolloFlairRecolorTextNodes(contentNodes, memoText);
         objc_setAssociatedObject(self, &kApolloFlairReentrancyKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -640,4 +685,12 @@ static void ApolloFlairRecoverForModel(id model, NSDictionary *json) {
 %ctor {
     sApolloFlairColorCache = [NSCache new];
     sApolloFlairColorCache.countLimit = 512;
+    sApolloFlairTextHeightCache = [NSCache new];
+    sApolloFlairTextHeightCache.countLimit = 512;
+
+    sApolloFlairNodeClass = objc_getClass("_TtC6Apollo9FlairNode");
+    if (sApolloFlairNodeClass) {
+        sApolloFlairContentNodesOffset = ApolloIvarOffset(sApolloFlairNodeClass, "contentNodes");
+        sApolloFlairIsForAlertOffset = ApolloIvarOffset(sApolloFlairNodeClass, "isForAlert");
+    }
 }

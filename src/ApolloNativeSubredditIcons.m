@@ -1,5 +1,7 @@
 #import "ApolloNativeSubredditIcons.h"
 
+#import <os/lock.h>
+
 static NSString *const ApolloNativeSubredditIconDataKey = @"SubredditIconData";
 static NSString *const ApolloNativeSubredditIconPendingKey = @"ApolloNativeSubredditIconPendingURLs";
 static NSString *const ApolloNativeSubredditIconRefreshedAtKey = @"ApolloNativeSubredditIconRefreshedAt";
@@ -98,10 +100,10 @@ NSData *ApolloNativeSubredditIconDataApplyingURLs(NSData *blob, NSDictionary<NSS
 
 NSUInteger const ApolloNativeSubredditIconMaxEntries = 5000;
 
-NSData *ApolloNativeSubredditIconDataMergingSaved(NSData *incoming, NSData *saved, NSUInteger maxEntries, NSUInteger *keptCount) {
+static NSData *ApolloNativeSubredditIconMergeEntries(NSArray *incomingEntries, NSArray *savedEntries, NSUInteger maxEntries,
+                                                    NSUInteger *keptCount, NSArray **mergedEntries) {
     if (keptCount) *keptCount = 0;
-    NSArray *incomingEntries = ApolloNativeSubredditIconEntries(incoming);
-    NSArray *savedEntries = ApolloNativeSubredditIconEntries(saved);
+    if (mergedEntries) *mergedEntries = nil;
     if (!incomingEntries || savedEntries.count == 0) return nil;
 
     NSMutableSet<NSString *> *incomingNames = [NSMutableSet set];
@@ -124,19 +126,55 @@ NSData *ApolloNativeSubredditIconDataMergingSaved(NSData *incoming, NSData *save
     }
     if (kept.count == 0) return nil;
 
-    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:[kept arrayByAddingObjectsFromArray:incomingEntries]
-                                         requiringSecureCoding:YES
-                                                         error:NULL];
+    NSArray *merged = [kept arrayByAddingObjectsFromArray:incomingEntries];
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:merged requiringSecureCoding:YES error:NULL];
     if (data && keptCount) *keptCount = kept.count;
+    if (data && mergedEntries) *mergedEntries = merged;
     return data;
 }
+
+NSData *ApolloNativeSubredditIconDataMergingSaved(NSData *incoming, NSData *saved, NSUInteger maxEntries, NSUInteger *keptCount) {
+    return ApolloNativeSubredditIconMergeEntries(ApolloNativeSubredditIconEntries(incoming),
+                                                 ApolloNativeSubredditIconEntries(saved), maxEntries, keptCount, NULL);
+}
+
+// Apollo saves its tracker each time the app backgrounds, usually with nothing
+// new since the last save. The last merge is kept so an identical save reuses
+// it without decoding or re-encoding up to 5,000 entries, and a changed save
+// skips decoding the stored archive when it is still the one written here.
+static os_unfair_lock sApolloNativeSubredditIconSaveLock = OS_UNFAIR_LOCK_INIT;
+static NSData *sApolloNativeSubredditIconLastIncoming;
+static NSData *sApolloNativeSubredditIconLastWritten;
+static NSArray *sApolloNativeSubredditIconLastWrittenEntries;
 
 id ApolloNativeSubredditIconValueForSave(NSUserDefaults *defaults, id value, NSString *key) {
     if (![value isKindOfClass:NSData.class] || ![key isEqualToString:ApolloNativeSubredditIconDataKey]) return value;
     id saved = [defaults objectForKey:ApolloNativeSubredditIconDataKey];
     if (![saved isKindOfClass:NSData.class]) return value;
-    NSData *merged = ApolloNativeSubredditIconDataMergingSaved(value, saved, ApolloNativeSubredditIconMaxEntries, NULL);
-    return merged ?: value;
+
+    os_unfair_lock_lock(&sApolloNativeSubredditIconSaveLock);
+    NSData *lastIncoming = sApolloNativeSubredditIconLastIncoming;
+    NSData *lastWritten = sApolloNativeSubredditIconLastWritten;
+    NSArray *lastWrittenEntries = sApolloNativeSubredditIconLastWrittenEntries;
+    os_unfair_lock_unlock(&sApolloNativeSubredditIconSaveLock);
+
+    BOOL savedIsLastWritten = lastWritten && [saved isEqualToData:lastWritten];
+    if (savedIsLastWritten && lastIncoming && [value isEqualToData:lastIncoming]) return lastWritten;
+
+    NSArray *incomingEntries = ApolloNativeSubredditIconEntries(value);
+    NSArray *savedEntries = savedIsLastWritten ? lastWrittenEntries : ApolloNativeSubredditIconEntries(saved);
+    NSArray *mergedEntries = nil;
+    NSData *merged = ApolloNativeSubredditIconMergeEntries(incomingEntries, savedEntries,
+                                                          ApolloNativeSubredditIconMaxEntries, NULL, &mergedEntries);
+    NSData *written = merged ?: value;
+    if (incomingEntries) {
+        os_unfair_lock_lock(&sApolloNativeSubredditIconSaveLock);
+        sApolloNativeSubredditIconLastIncoming = [value copy];
+        sApolloNativeSubredditIconLastWritten = [written copy];
+        sApolloNativeSubredditIconLastWrittenEntries = mergedEntries ?: incomingEntries;
+        os_unfair_lock_unlock(&sApolloNativeSubredditIconSaveLock);
+    }
+    return written;
 }
 
 BOOL ApolloNativeSubredditIconRefreshIsDue(NSUserDefaults *defaults, NSDate *now) {

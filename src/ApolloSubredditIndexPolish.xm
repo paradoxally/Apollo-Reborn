@@ -772,22 +772,45 @@ static BOOL ApolloSubredditIndexOwningTitleLooksLikeSubreddits(UITableView *tabl
     return [vc isKindOfClass:ApolloClassRedditListViewController] || [title isEqualToString:@"Subreddits"];
 }
 
+// The "not the subreddit list" verdict holds only for the data source it was
+// made against, so a table that later gets the list controller as its data
+// source is inspected again. Matching uses the owner's address and class
+// without messaging it: on a Texture table the owner is an NSProxy, where any
+// message (weak-reference setup included) can go through forwarding. The
+// class guards against a new owner allocated at a freed one's address.
+@interface ApolloSubredditIndexNotListVerdict : NSObject
+@property (nonatomic, assign) uintptr_t ownerAddress;
+@property (nonatomic, unsafe_unretained) Class ownerClass;
+@end
+
+@implementation ApolloSubredditIndexNotListVerdict
+@end
+
+static void ApolloSubredditIndexCacheNotListVerdict(UITableView *tableView, id owner) {
+    ApolloSubredditIndexNotListVerdict *verdict = [ApolloSubredditIndexNotListVerdict new];
+    verdict.ownerAddress = (uintptr_t)(__bridge void *)owner;
+    verdict.ownerClass = owner ? object_getClass(owner) : Nil;
+    objc_setAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey, verdict, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
 static BOOL ApolloSubredditIndexShouldInspectTable(UITableView *tableView) {
     if (!tableView) return NO;
     if ([objc_getAssociatedObject(tableView, &kApolloSubredditIndexTableKey) boolValue]) return YES;
-    // Read the cached verdict before touching the data source: on a Texture
-    // table that is an NSProxy, and -isKindOfClass: on it goes through message
-    // forwarding on every layout pass.
-    if ([objc_getAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey) boolValue]) return NO;
 
     id owner = (id)tableView.dataSource;
     if (!owner) owner = (id)tableView.delegate;
+    ApolloSubredditIndexNotListVerdict *verdict = objc_getAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey);
+    if (verdict && verdict.ownerAddress == (uintptr_t)(__bridge void *)owner &&
+        verdict.ownerClass == (owner ? object_getClass(owner) : Nil)) {
+        return NO;
+    }
+
     Class redditListClass = ApolloClassRedditListViewController;
     if (owner && redditListClass) {
         // The controller's title can disappear while UIKit reparents it into the
         // Duo sidebar. Its data source identity remains stable through that move.
         if ([owner isKindOfClass:redditListClass]) return YES;
-        objc_setAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        ApolloSubredditIndexCacheNotListVerdict(tableView, owner);
         return NO;
     }
 
@@ -801,7 +824,7 @@ static BOOL ApolloSubredditIndexShouldInspectTable(UITableView *tableView) {
     // early no-title state either: Apollo can install the title after the
     // first table layout.
     if (!redditListClass && vc && title.length > 0) {
-        objc_setAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        ApolloSubredditIndexCacheNotListVerdict(tableView, owner);
     }
     return NO;
 }

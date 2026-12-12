@@ -1,5 +1,7 @@
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
+#import <mach-o/dyld.h>
+#import <mach-o/loader.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <os/lock.h>
@@ -1734,6 +1736,40 @@ static OSStatus SecItemDelete_replacement(CFDictionaryRef query) {
         if (droppedMirror && status != errSecSuccess) status = errSecSuccess;
     }
     return status;
+}
+
+// Every image that imports a symbol the launch rebind replaces lives in the app
+// bundle (Apollo, Valet, Lockbox, PINRemoteImage, Charts) or is this dylib, which
+// calls SecItem* itself and needs the simulator keychain virtualization too. A
+// .deb install keeps this dylib outside the bundle, hence the header check.
+static const struct mach_header *sApolloRebindTweakHeader;
+static char sApolloRebindBundlePrefix[PATH_MAX];
+static size_t sApolloRebindBundlePrefixLength;
+
+static bool ApolloRebindImageFilter(const struct mach_header *header, const char *path) {
+    if (header == sApolloRebindTweakHeader || header->filetype == MH_EXECUTE) return true;
+    return path && sApolloRebindBundlePrefixLength > 0 &&
+        strncmp(path, sApolloRebindBundlePrefix, sApolloRebindBundlePrefixLength) == 0;
+}
+
+static void ApolloPrepareRebindImageFilter(void) {
+    Dl_info selfInfo;
+    if (dladdr((const void *)&ApolloRebindImageFilter, &selfInfo)) {
+        sApolloRebindTweakHeader = (const struct mach_header *)selfInfo.dli_fbase;
+    }
+    for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+        const struct mach_header *header = _dyld_get_image_header(i);
+        const char *name = _dyld_get_image_name(i);
+        if (!header || header->filetype != MH_EXECUTE || !name) continue;
+        const char *slash = strrchr(name, '/');
+        size_t length = slash ? (size_t)(slash - name) + 1 : 0;
+        if (length > 1 && length < sizeof(sApolloRebindBundlePrefix)) {
+            memcpy(sApolloRebindBundlePrefix, name, length);
+            sApolloRebindBundlePrefix[length] = '\0';
+            sApolloRebindBundlePrefixLength = length;
+        }
+        break;
+    }
 }
 
 // --- Device detection (for media chrome, Pixel Pals and Dynamic Island behaviour) ---
@@ -5281,13 +5317,12 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     // keychain self-heal and container mirror need it to sweep synced shadow items on sign-out,
     // so a subsequent sign-in isn't re-broken by a stale synced copy.
     //
-    // Every module's fishhook bindings go through this ONE call: rebind_symbols
-    // walks all ~2k loaded images per call, and four separate calls paid that
-    // walk four times. The Security bindings have to be installed here, before
-    // the Web JSON keychain hydration below, so this is the call the others join.
-    // (ApolloSwiftSingletonCapture, ApolloRedgifsQueuedFetchesLock and
-    // ApolloImageUploadHost rebind only Apollo's own image with
-    // rebind_symbols_image, which skips that walk.)
+    // Every module's fishhook bindings go through this ONE call. The Security
+    // bindings have to be installed here, before the Web JSON keychain hydration
+    // below, so this is the call the others join. It rebinds only the app
+    // bundle's images and this dylib (see ApolloRebindImageFilter); a plain
+    // rebind_symbols scanned all ~2k loaded images for symbols none of the
+    // system images ever matched.
     struct rebinding rebindings[5 + 2 * ApolloRebornMaxAppendedRebindings] = {
         {"SecItemAdd", (void *)SecItemAdd_replacement, (void **)&SecItemAdd_orig},
         {"SecItemCopyMatching", (void *)SecItemCopyMatching_replacement, (void **)&SecItemCopyMatching_orig},
@@ -5297,7 +5332,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     };
     size_t rebindingCount = 5;
     rebindingCount += ApolloPhotoComposerAppendRebindings(&rebindings[rebindingCount]);
-    rebind_symbols(rebindings, rebindingCount);
+    ApolloPrepareRebindImageFilter();
+    rebind_symbols_filtered(rebindings, rebindingCount, ApolloRebindImageFilter);
     ApolloImageUploadHostInstallRebindings();
 
     if ([[NSUserDefaults standardUserDefaults] boolForKey:UDKeyEnableFLEX]) {

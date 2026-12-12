@@ -24,6 +24,7 @@
 #ifndef fishhook_h
 #define fishhook_h
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -41,6 +42,8 @@ extern "C" {
  * A structure representing a particular intended rebinding from a symbol
  * name to its replacement
  */
+struct mach_header;
+
 struct rebinding {
   const char *name;
   void *replacement;
@@ -62,6 +65,21 @@ int rebind_symbols(struct rebinding rebindings[], size_t rebindings_nel);
  * Rebinds as above, but only in the specified image. The header should point
  * to the mach-o header, the slide should be the slide offset. Others as above.
  */
+/*
+ * Like rebind_symbols, but only rebinds images the filter accepts, now and as
+ * later images load. Images in the dyld shared cache are skipped before the
+ * filter runs: their calls into other cache images are bound directly, so
+ * fishhook never finds a pointer to replace there, and scanning their symbol
+ * tables was most of rebind_symbols' launch cost. One filter per process: the
+ * first call's filter applies to every later call.
+ */
+typedef bool (*rebind_image_filter)(const struct mach_header *header, const char *path);
+
+FISHHOOK_VISIBILITY
+int rebind_symbols_filtered(struct rebinding rebindings[],
+                            size_t rebindings_nel,
+                            rebind_image_filter filter);
+
 FISHHOOK_VISIBILITY
 int rebind_symbols_image(void *header,
                          intptr_t slide,

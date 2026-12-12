@@ -262,3 +262,44 @@ int rebind_symbols(struct rebinding rebindings[], size_t rebindings_nel) {
   }
   return retval;
 }
+
+#ifndef MH_DYLIB_IN_CACHE
+#define MH_DYLIB_IN_CACHE 0x80000000
+#endif
+
+static struct rebindings_entry *_filtered_rebindings_head;
+static rebind_image_filter _rebind_image_filter;
+
+static void _rebind_filtered_symbols_for_image(const struct mach_header *header,
+                                               intptr_t slide) {
+  if (header->flags & MH_DYLIB_IN_CACHE) {
+    return;
+  }
+  Dl_info info;
+  if (dladdr(header, &info) == 0 || !_rebind_image_filter(header, info.dli_fname)) {
+    return;
+  }
+  rebind_symbols_for_image(_filtered_rebindings_head, header, slide);
+}
+
+int rebind_symbols_filtered(struct rebinding rebindings[],
+                            size_t rebindings_nel,
+                            rebind_image_filter filter) {
+  if (!filter) {
+    return -1;
+  }
+  int retval = prepend_rebindings(&_filtered_rebindings_head, rebindings, rebindings_nel);
+  if (retval < 0) {
+    return retval;
+  }
+  if (!_filtered_rebindings_head->next) {
+    _rebind_image_filter = filter;
+    _dyld_register_func_for_add_image(_rebind_filtered_symbols_for_image);
+  } else {
+    uint32_t c = _dyld_image_count();
+    for (uint32_t i = 0; i < c; i++) {
+      _rebind_filtered_symbols_for_image(_dyld_get_image_header(i), _dyld_get_image_vmaddr_slide(i));
+    }
+  }
+  return retval;
+}

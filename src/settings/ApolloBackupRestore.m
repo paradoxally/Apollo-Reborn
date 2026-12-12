@@ -3,6 +3,7 @@
 #import "settings/ApolloAutomaticBackup.h"
 
 #import "ApolloCommon.h"
+#import "ApolloInstallMarker.h"
 #import "ApolloAICloudBridge.h"
 #import "ApolloPerAccountFavorites.h"
 #import "ApolloState.h"
@@ -414,7 +415,7 @@ NSURL *ApolloBackupRestoreCreateBackupZip(NSError **error) {
             if (value != NSNull.null) preferences[key] = value;
             else [preferences removeObjectForKey:key];
         }
-        mainPrefs = ApolloBackupImmutablePreferences(preferences);
+        mainPrefs = ApolloBackupImmutablePreferences(ApolloInstallMarkerStripped(preferences));
         NSUserDefaults *groupDefaults = [[NSUserDefaults alloc] initWithSuiteName:kGroupSuiteName];
         groupPrefs = ApolloBackupImmutablePreferences([groupDefaults persistentDomainForName:kGroupSuiteName]);
         if (!mainPrefs) {
@@ -738,16 +739,20 @@ BOOL ApolloBackupRestoreRestoreFromZipURL(NSURL *zipURL, NSString **outErrorTitl
     ApolloPerAccountFavoritesSuspendForPreferencesRestore();
 
     // Restore main preferences, skipping analytics/tracking keys
+    // The install marker describes this device's binary, so keep ours and
+    // never take one from the backup.
     NSString *bundleId = [[NSBundle mainBundle] bundleIdentifier];
-    [[NSUserDefaults standardUserDefaults] removePersistentDomainForName:bundleId];
-
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    for (NSString *key in mainPrefs) {
+    id installMarker = [defaults objectForKey:UDKeyInstalledBuildMarker];
+    [defaults removePersistentDomainForName:bundleId];
+
+    for (NSString *key in ApolloInstallMarkerStripped(mainPrefs)) {
         if ([key isEqualToString:@"BugsnagUserUserId"] || [key hasPrefix:@"com.Statsig."]) {
             continue;
         }
         [defaults setObject:mainPrefs[key] forKey:key];
     }
+    if (installMarker) [defaults setObject:installMarker forKey:UDKeyInstalledBuildMarker];
     // A restore is a complete setup, including old and mid-assistant backups.
     [defaults setInteger:ApolloSetupStateCompleted forKey:UDKeySetupAssistantState];
     [defaults synchronize];

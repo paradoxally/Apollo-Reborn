@@ -77,10 +77,14 @@ static inline uint32_t ApolloSDKVersionFromMachO(const void *bytes, size_t lengt
     return hasBuildVersion ? sdk : legacySDK;
 }
 
+// The original iOS 26 SDK encoded its version as 19.0; later toolchains use
+// 26/27. Keep both forms. True for a Liquid Glass IPA even on an older OS.
+static inline bool ApolloSDKIsLiquidGlassBuild(uint32_t sdk) {
+    return (sdk >> 16) >= 19;
+}
+
 static inline bool ApolloSDKEnablesLiquidGlass(uint32_t sdk, bool glassRuntime) {
-    // The original iOS 26 SDK encoded its version as 19.0; later toolchains
-    // use 26/27. Keep both forms, but never enable glass on an older runtime.
-    return glassRuntime && (sdk >> 16) >= 19;
+    return glassRuntime && ApolloSDKIsLiquidGlassBuild(sdk);
 }
 
 // Apple ignores UIDesignRequiresCompatibility for executables linked with

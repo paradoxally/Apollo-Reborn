@@ -16,6 +16,8 @@ int main(void) {
         Check(ApolloSetupInitialState(@{}, @{}) == ApolloSetupStatePending, @"new install starts setup");
         Check(ApolloSetupInitialState(@{@"AppleLanguages": @[@"en"], @"NSInterfaceStyle": @"Dark"}, @{}) == ApolloSetupStatePending,
             @"OS housekeeping does not turn a new install into an upgrade");
+        Check(ApolloSetupInitialState(@{UDKeyInstalledBuildMarker: @{@"glassBuild": @YES}}, @{}) == ApolloSetupStatePending,
+              @"the install marker written at first launch is not an existing install");
         Check(ApolloSetupInitialState(@{UDKeySideloadFlagsStamp: @"old"}, @{}) == ApolloSetupStateExistingInstall,
             @"signed-out upgrade keeps its settings");
         Check(ApolloSetupInitialState(@{}, @{@"Theme": @"dark"}) == ApolloSetupStateExistingInstall,

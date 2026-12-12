@@ -90,6 +90,8 @@ static BOOL ApolloSetupHasUserPreferences(NSDictionary *domain, BOOL group) {
         if ([key hasPrefix:@"Apple"] || [key isEqualToString:@"NSInterfaceStyle"] ||
             [key isEqualToString:@"NSLanguages"] ||
             [key hasPrefix:@"com.apple."]) continue;
+        // Written on every launch before this check, including the first.
+        if (!group && [key isEqualToString:UDKeyInstalledBuildMarker]) continue;
         if (group && [key hasPrefix:@"ApolloReborn.themeLaunch"]) continue;
         return YES;
     }

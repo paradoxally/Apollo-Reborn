@@ -407,6 +407,9 @@ static NSString *const UDKeySettingsIconAppearance = @"SettingsIconAppearance";
 // Glass builds only. Default ON. Applied once before UIKit/Logos startup;
 // changing it requires relaunch and never mutates the active appearance.
 static NSString *const UDKeyLiquidGlassEnabled = @"LiquidGlassEnabled";
+// Describes the binary that ran last on this install, not a setting: a dictionary
+// written by ApolloInstallMarkerRecord at launch. Backups never carry it.
+static NSString *const UDKeyInstalledBuildMarker = @"ApolloRebornInstalledBuild";
 // Liquid Glass only. When ON, tab-bar swipe navigates back/forward instead of
 // dragging to switch tabs (an either/or; needs a relaunch to apply). Opt-in;
 // default OFF via registerDefaults. See ApolloLiquidGlass.xm.

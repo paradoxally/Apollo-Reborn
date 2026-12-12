@@ -1,8 +1,10 @@
 #import "ApolloCommon.h"
 #import "ApolloExecutableSDK.h"
+#import "ApolloInstallMarker.h"
 #import "ApolloState.h"
 #import "UserDefaultConstants.h"
 #import "ApolloThemeRuntime.h"
+#import "Version.h"
 #import "UserDefaultConstants.h"
 #import <QuartzCore/QuartzCore.h>
 #import <mach-o/dyld.h>
@@ -794,6 +796,14 @@ static void ApolloInitializeLiquidGlassMode(void) {
         NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
         [defaults registerDefaults:@{ UDKeyLiquidGlassEnabled: @YES }];
         BOOL requestedGlass = [defaults boolForKey:UDKeyLiquidGlassEnabled];
+        if (ApolloInstallMarkerRecord(defaults, sdkVersion, glassRuntime, @(TWEAK_VERSION))) {
+            if (sdkVersion) {
+                ApolloLog(@"[LiquidGlassMode] Recorded install marker glassBuild=%d glassRuntime=%d version=%s",
+                          ApolloSDKIsLiquidGlassBuild(sdkVersion), glassRuntime, TWEAK_VERSION);
+            } else {
+                ApolloLog(@"[LiquidGlassMode] Removed install marker: linked SDK unreadable");
+            }
+        }
 
         // Scope the override to Apollo's main bundle. A host such as
         // LiveContainer can expose its own main bundle or initialize UIKit

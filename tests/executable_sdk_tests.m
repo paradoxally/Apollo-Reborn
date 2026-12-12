@@ -174,6 +174,15 @@ static uint32_t OldFirstExecutableSDK(void) {
     return header ? ApolloSDKVersionFromMachO(header, sizeof(*header) + header->sizeofcmds) : 0;
 }
 
+static void TestLiquidGlassBuildClassification(void) {
+    Check(!ApolloSDKIsLiquidGlassBuild(0x00100000), @"SDK 16 classic IPA is not a glass build");
+    Check(!ApolloSDKIsLiquidGlassBuild(0x00120600), @"SDK 18.6 is not a glass build");
+    Check(ApolloSDKIsLiquidGlassBuild(0x00130000), @"SDK 19 glass patch is a glass build");
+    Check(ApolloSDKIsLiquidGlassBuild(0x001A0000), @"SDK 26 is a glass build");
+    Check(ApolloSDKIsLiquidGlassBuild(0x001B0100), @"SDK 27.1 is a glass build");
+    Check(!ApolloSDKEnablesLiquidGlass(0x001B0100, false), @"glass build on an older OS stays classic");
+}
+
 static void TestGlassCompatibilityEligibility(void) {
     Check(!ApolloSDKSupportsLiquidGlassCompatibility(0x00100000, true), @"standard build cannot toggle into glass");
     Check(!ApolloSDKSupportsLiquidGlassCompatibility(0x00130000, false), @"older OS cannot toggle glass");
@@ -349,6 +358,7 @@ static void TestNativeImageUUID(void) {
 
 int main(void) {
     @autoreleasepool {
+        TestLiquidGlassBuildClassification();
         TestGlassCompatibilityEligibility();
         TestGlassRuntimeOverride();
         TestImageSelection();

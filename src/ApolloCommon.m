@@ -796,10 +796,9 @@ static void ApolloInitializeLiquidGlassMode(void) {
         NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
         [defaults registerDefaults:@{ UDKeyLiquidGlassEnabled: @YES }];
         BOOL requestedGlass = [defaults boolForKey:UDKeyLiquidGlassEnabled];
-        BOOL glassBuild = ApolloSDKIsLiquidGlassBuild(sdkVersion);
-        if (ApolloInstallMarkerRecord(defaults, glassBuild, glassRuntime, @(TWEAK_VERSION))) {
+        if (ApolloInstallMarkerRecord(defaults, sdkVersion, glassRuntime, @(TWEAK_VERSION))) {
             ApolloLog(@"[LiquidGlassMode] Recorded install marker glassBuild=%d glassRuntime=%d version=%s",
-                      glassBuild, glassRuntime, TWEAK_VERSION);
+                      ApolloSDKIsLiquidGlassBuild(sdkVersion), glassRuntime, TWEAK_VERSION);
         }
 
         // Scope the override to Apollo's main bundle. A host such as

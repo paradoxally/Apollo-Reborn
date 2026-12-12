@@ -17,8 +17,9 @@ extern NSString *const ApolloInstallMarkerGlassRuntimeKey;
 extern NSString *const ApolloInstallMarkerVersionKey;
 
 // Overwrites the marker with this launch's values. Writes only when the stored
-// marker is missing, malformed or different; returns whether it wrote.
-BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, BOOL glassBuild, BOOL glassRuntime, NSString *version);
+// marker is missing, malformed or different; returns whether it wrote. An
+// unreadable SDK (0) writes nothing: it would otherwise read as a classic IPA.
+BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, uint32_t linkedSDKVersion, BOOL glassRuntime, NSString *version);
 
 // A copy of a preferences snapshot without the marker. The marker describes the
 // binary on the device that wrote it, so it must never travel in a backup.

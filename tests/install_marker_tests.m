@@ -2,6 +2,9 @@
 #import "ApolloInstallMarker.h"
 #import "UserDefaultConstants.h"
 
+static const uint32_t kGlassSDK = 0x001B0100;   // patch.sh --liquid-glass stamps SDK 27.1
+static const uint32_t kClassicSDK = 0x00100200; // the classic IPA links SDK 16.2
+
 static int sFailures = 0;
 static int sChecks = 0;
 
@@ -15,39 +18,51 @@ static NSDictionary *StoredMarker(NSUserDefaults *defaults) {
 }
 
 static void TestRecordWritesOnlyOnChange(NSUserDefaults *defaults) {
-    CHECK(ApolloInstallMarkerRecord(defaults, YES, YES, @"v4.7.0"), @"first launch writes the marker");
+    CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0"), @"first launch writes the marker");
     NSDictionary *marker = StoredMarker(defaults);
     CHECK([marker[ApolloInstallMarkerGlassBuildKey] isEqual:@YES], @"glass build recorded, got %@", marker);
     CHECK([marker[ApolloInstallMarkerGlassRuntimeKey] isEqual:@YES], @"glass runtime recorded, got %@", marker);
     CHECK([marker[ApolloInstallMarkerVersionKey] isEqual:@"v4.7.0"], @"version recorded, got %@", marker);
 
-    CHECK(!ApolloInstallMarkerRecord(defaults, YES, YES, @"v4.7.0"), @"unchanged relaunch writes nothing");
+    CHECK(!ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0"), @"unchanged relaunch writes nothing");
 
-    CHECK(ApolloInstallMarkerRecord(defaults, NO, YES, @"v4.7.0"), @"switching to the classic IPA writes");
+    CHECK(ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0"), @"switching to the classic IPA writes");
     CHECK([StoredMarker(defaults)[ApolloInstallMarkerGlassBuildKey] isEqual:@NO], @"classic overwrites glass (last run, not sticky)");
-    CHECK(!ApolloInstallMarkerRecord(defaults, NO, YES, @"v4.7.0"), @"unchanged classic relaunch writes nothing");
+    CHECK(!ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0"), @"unchanged classic relaunch writes nothing");
 
-    CHECK(ApolloInstallMarkerRecord(defaults, YES, YES, @"v4.7.0"), @"switching back to the glass IPA writes");
+    CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0"), @"switching back to the glass IPA writes");
     CHECK([StoredMarker(defaults)[ApolloInstallMarkerGlassBuildKey] isEqual:@YES], @"glass overwrites classic");
 
-    CHECK(ApolloInstallMarkerRecord(defaults, YES, NO, @"v4.7.0"), @"runtime change writes");
-    CHECK(ApolloInstallMarkerRecord(defaults, YES, NO, @"v4.7.1"), @"version change writes");
+    CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, NO, @"v4.7.0"), @"runtime change writes");
+    CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, NO, @"v4.7.1"), @"version change writes");
     CHECK([StoredMarker(defaults)[ApolloInstallMarkerVersionKey] isEqual:@"v4.7.1"], @"new version stored");
+}
+
+static void TestUnreadableSDKWritesNothing(NSUserDefaults *defaults) {
+    [defaults removeObjectForKey:UDKeyInstalledBuildMarker];
+    CHECK(!ApolloInstallMarkerRecord(defaults, 0, YES, @"v4.7.0"), @"an unreadable SDK records nothing");
+    CHECK(StoredMarker(defaults) == nil, @"no classic marker invented from SDK 0");
+
+    CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0"), @"glass recorded");
+    CHECK(!ApolloInstallMarkerRecord(defaults, 0, YES, @"v4.7.0"), @"a later unreadable SDK keeps the last marker");
+    CHECK([StoredMarker(defaults)[ApolloInstallMarkerGlassBuildKey] isEqual:@YES], @"glass marker kept, got %@", StoredMarker(defaults));
+    CHECK(ApolloInstallMarkerRecord(defaults, 0x00130000, NO, @"v4.7.0"), @"SDK 19 glass patch on an older OS records");
+    CHECK([StoredMarker(defaults)[ApolloInstallMarkerGlassBuildKey] isEqual:@YES], @"SDK 19 is a glass build even without a glass runtime");
 }
 
 static void TestRecordReplacesMalformedValues(NSUserDefaults *defaults) {
     [defaults setObject:@"classic" forKey:UDKeyInstalledBuildMarker];
-    CHECK(ApolloInstallMarkerRecord(defaults, NO, NO, @"v4.7.0"), @"a string marker is replaced");
+    CHECK(ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0"), @"a string marker is replaced");
     CHECK([StoredMarker(defaults) isKindOfClass:NSDictionary.class], @"marker is a dictionary again");
 
     [defaults setObject:@{ ApolloInstallMarkerGlassBuildKey: @NO, ApolloInstallMarkerGlassRuntimeKey: @NO,
                            ApolloInstallMarkerVersionKey: @"v4.7.0", @"extra": @1 }
                  forKey:UDKeyInstalledBuildMarker];
-    CHECK(ApolloInstallMarkerRecord(defaults, NO, NO, @"v4.7.0"), @"a marker with extra fields is rewritten");
+    CHECK(ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0"), @"a marker with extra fields is rewritten");
     CHECK(StoredMarker(defaults)[@"extra"] == nil, @"extra field removed");
 
     [defaults setObject:@{ ApolloInstallMarkerGlassBuildKey: @NO } forKey:UDKeyInstalledBuildMarker];
-    CHECK(ApolloInstallMarkerRecord(defaults, NO, NO, @"v4.7.0"), @"a marker missing fields is rewritten");
+    CHECK(ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0"), @"a marker missing fields is rewritten");
 }
 
 static void TestStripped(void) {
@@ -67,6 +82,7 @@ int main(void) {
         NSString *suite = [NSString stringWithFormat:@"apollo.install-marker-tests.%@", NSUUID.UUID.UUIDString];
         NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:suite];
         TestRecordWritesOnlyOnChange(defaults);
+        TestUnreadableSDKWritesNothing(defaults);
         TestRecordReplacesMalformedValues(defaults);
         TestStripped();
         [defaults removePersistentDomainForName:suite];

@@ -1,13 +1,15 @@
 #import "ApolloInstallMarker.h"
+#import "ApolloExecutableSDK.h"
 #import "UserDefaultConstants.h"
 
 NSString *const ApolloInstallMarkerGlassBuildKey = @"glassBuild";
 NSString *const ApolloInstallMarkerGlassRuntimeKey = @"glassRuntime";
 NSString *const ApolloInstallMarkerVersionKey = @"version";
 
-BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, BOOL glassBuild, BOOL glassRuntime, NSString *version) {
+BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, uint32_t linkedSDKVersion, BOOL glassRuntime, NSString *version) {
+    if (linkedSDKVersion == 0) return NO;
     NSDictionary *marker = @{
-        ApolloInstallMarkerGlassBuildKey: @(glassBuild),
+        ApolloInstallMarkerGlassBuildKey: @(ApolloSDKIsLiquidGlassBuild(linkedSDKVersion)),
         ApolloInstallMarkerGlassRuntimeKey: @(glassRuntime),
         ApolloInstallMarkerVersionKey: version,
     };

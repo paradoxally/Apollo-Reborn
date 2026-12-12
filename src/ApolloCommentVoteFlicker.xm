@@ -320,11 +320,40 @@ static void ApolloVFEnsureSynchronousDisplay(NSArray *cells, const char *stage) 
 // remove the transition snapshot one frame before that redraw commits, which
 // is the isolated bubble flicker visible on swipe-back.
 //
-// Keep this one cheap subtree synchronous for its lifetime. PostInfoNode arms
-// the initial subtree when it enters the hierarchy, then re-arms Apollo's
-// replacement subtree inside readCommentsUpdatedWithNotification:. This avoids
-// navigation timing assumptions and does not make the post body, media, or the
-// rest of the feed draw synchronously.
+// PostInfoNode enters the hierarchy for every cell a feed scroll brings on
+// screen, and in that case the bubble's text and icon still hold their drawn
+// contents. Arming and flushing there redraws an already-visible bubble on the
+// main thread each time. So didEnterHierarchy only arms the subtree and flushes
+// it when a drawing leaf is actually on screen without contents, which is the
+// state that flickers. Once armed, a subtree stays synchronous for its
+// lifetime; Apollo's replacement subtree is armed inside
+// readCommentsUpdatedWithNotification:. This avoids navigation timing
+// assumptions and does not make the post body, media, or the rest of the feed
+// draw synchronously.
+static BOOL ApolloVFCommentsInfoSubtreeLacksContents(ASDisplayNode *node, NSUInteger depth) {
+    if (depth > 8) return NO;
+    NSArray<ASDisplayNode *> *children = node.subnodes;
+    if (children.count == 0) {
+        // Leaves are the nodes that draw (the count text and the bubble icon).
+        if (!node.isNodeLoaded) return NO;
+        CALayer *layer = node.layer;
+        return !layer.contents && layer.superlayer && !layer.hidden && !CGRectIsEmpty(layer.bounds);
+    }
+    for (ASDisplayNode *child in children) {
+        if (ApolloVFCommentsInfoSubtreeLacksContents(child, depth + 1)) return YES;
+    }
+    return NO;
+}
+
+static BOOL ApolloVFCommentsInfoLacksContents(ASDisplayNode *node) {
+    if (![node respondsToSelector:@selector(subnodes)]) return NO;
+    @try {
+        return ApolloVFCommentsInfoSubtreeLacksContents(node, 0);
+    } @catch (__unused NSException *e) {
+        return NO;
+    }
+}
+
 static void ApolloVFStabilizeCommentsInfoNode(ASDisplayNode *node, BOOL flush) {
     if (!node) return;
     @try {
@@ -594,12 +623,14 @@ static void ApolloVFHandleModelUpdate(id note, void (^origCall)(void)) {
 // Swift class, and its Texture lifecycle methods are inherited rather than
 // class-owned. PostInfoNode does own didEnterHierarchy and already has the
 // fully-built commentsInfoNode at that point, making this the reliable place
-// to arm the bubble before its first display-range entry.
+// to catch a bubble that comes back on screen without its contents.
 %hook _TtC6Apollo12PostInfoNode
 - (void)didEnterHierarchy {
     %orig;
     ASDisplayNode *commentsInfo = (ASDisplayNode *)ApolloObjectIvar(self, "commentsInfoNode");
-    ApolloVFStabilizeCommentsInfoNode(commentsInfo, YES);
+    if (ApolloVFCommentsInfoLacksContents(commentsInfo)) {
+        ApolloVFStabilizeCommentsInfoNode(commentsInfo, YES);
+    }
 }
 
 - (void)readCommentsUpdatedWithNotification:(id)notification {

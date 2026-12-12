@@ -275,9 +275,8 @@ BOOL ApolloNativeFeedSearchEnabled(void) {
     return IsLiquidGlass() || ApolloPaneLayoutActive();
 }
 
-static BOOL NSBRetargetApolloTopPark(UIScrollView *sv, CGFloat *y) {
-    if (!sv) return NO;
-    if (objc_getAssociatedObject(sv, kNSBFeedTableKey) == nil) return NO;
+static BOOL NSBRetargetApolloTopParkForTable(UIScrollView *sv, BOOL managed, CGFloat *y) {
+    if (!sv || !managed) return NO;
     if (sv.isDragging || sv.isTracking || sv.isDecelerating) return NO;
     CGFloat apolloTop = -sv.contentInset.top;        // where Apollo thinks the top is
     CGFloat realTop   = -sv.adjustedContentInset.top; // where it actually is
@@ -285,6 +284,10 @@ static BOOL NSBRetargetApolloTopPark(UIScrollView *sv, CGFloat *y) {
     if (fabs(*y - apolloTop) > 0.5) return NO;        // not a park at Apollo's top
     *y = realTop;
     return YES;
+}
+
+static BOOL NSBRetargetApolloTopPark(UIScrollView *sv, CGFloat *y) {
+    return NSBRetargetApolloTopParkForTable(sv, sv && objc_getAssociatedObject(sv, kNSBFeedTableKey) != nil, y);
 }
 
 static NSString *NSBSessionQueryText(ApolloNativeFeedSession *session) {
@@ -392,7 +395,7 @@ static void NSBDriveApolloQuery(UIViewController *vc, NSString *text) {
     // the deferral exists to keep clear.
     NSUInteger clearGen = ++session.clearGeneration;
     // End the scroll-back outright rather than letting it run out its clock:
-    // it holds the offset against every other writer (NSBTweenHoldsOffset), so
+    // it holds the offset against every other writer (NSBTweenHoldsOffsetForSession), so
     // left alive it would drag the feed to rest under the query the user is
     // typing and hand over to the surfacing pin only when it finished.
     NSBFinishScrollBack(session);
@@ -554,8 +557,7 @@ static void NSBFinishScrollBack(ApolloNativeFeedSession *session) {
 // So while the tween runs it is the only writer that counts: re-assert its
 // current value over everything else. A user grab still wins — the tween
 // bails on it in -step: and the pin stands down here.
-static BOOL NSBTweenHoldsOffset(UIScrollView *sv, CGFloat *y) {
-    ApolloNativeFeedSession *session = NSBSessionForView(sv);
+static BOOL NSBTweenHoldsOffsetForSession(UIScrollView *sv, ApolloNativeFeedSession *session, CGFloat *y) {
     ApolloNSBScrollTween *tween = session.tween;
     if (!tween || !tween.link || tween.scrollView != sv) return NO;
     if (sv.isDragging || sv.isTracking) return NO;
@@ -1415,15 +1417,18 @@ static void NSBArmReveal(UIScrollView *table, const char *why) {
     state.revealArmed = YES;
 }
 
-static void NSBDisarmReveal(UIScrollView *table, const char *why) {
-    if (!table || objc_getAssociatedObject(table, kNSBFeedTableKey) == nil) return;
-    ApolloNativeSearchRestingState *state = NSBRestingStateForVC(NSBFeedVCForView(table));
-    if (!state || !state.revealArmed) return;
+static void NSBDisarmRevealState(ApolloNativeSearchRestingState *state, UIScrollView *table, const char *why) {
+    if (!state.revealArmed) return;
     state.revealArmed = NO;
     if (NSBTraceEnabled()) {
         ApolloLog(@"[NSBTrace] reveal disarmed (%s): y=%.1f adjTop=%.1f", why,
                   table.contentOffset.y, table.adjustedContentInset.top);
     }
+}
+
+static void NSBDisarmReveal(UIScrollView *table, const char *why) {
+    if (!table || objc_getAssociatedObject(table, kNSBFeedTableKey) == nil) return;
+    NSBDisarmRevealState(NSBRestingStateForVC(NSBFeedVCForView(table)), table, why);
 }
 
 // The user's finger, or the momentum it left behind, is moving the list:
@@ -1654,19 +1659,20 @@ void ApolloNativeFeedSearchFinishColumnMove(UIViewController *vc) {
 // does not trigger one, so the bar stayed collapsed at the top until the user
 // pulled it down by hand. The feed's own geometry setters DO run on those
 // paths, so ask from there as well, coalesced to one check per runloop turn.
-static void NSBScheduleRevealCheck(UIScrollView *table) {
+// Runs on every offset and bounds write of every ASTableView, so the cheap
+// tests go first and the controller's state is fetched once.
+static void NSBScheduleRevealCheckForTable(UIScrollView *table, BOOL managed) {
     // Off screen there is no bar to reveal: a closed thread's table can still
     // receive Texture updates after its screen has gone.
-    if (!table.window) return;
+    if (!managed || !table.window) return;
     if (ApolloPaneUsesUnifiedChrome(table)) return;
-    if (objc_getAssociatedObject(table, kNSBFeedTableKey) == nil) return;
     UIViewController *vc = NSBFeedVCForView(table);
     ApolloNativeSearchRestingState *state = NSBRestingStateForVC(vc);
     if (!state.visible || state.revealCheckPending || state.revealInFlight) return;
     // The user has the list: wherever their gesture leaves the palette is
     // where it stays (NSBArmReveal). A live drag reveals on its own anyway.
     if (NSBUserIsScrolling(table)) {
-        NSBDisarmReveal(table, "user scrolling");
+        NSBDisarmRevealState(state, table, "user scrolling");
         return;
     }
     NSUInteger generation = state.generation;
@@ -1699,6 +1705,10 @@ static void NSBScheduleRevealCheck(UIScrollView *table) {
         NSBApplyScrollAwayPolicy(strongVC, sv);
         NSBEnsureBarRevealedAtTop(strongVC, sv);
     });
+}
+
+static void NSBScheduleRevealCheck(UIScrollView *table) {
+    NSBScheduleRevealCheckForTable(table, table && objc_getAssociatedObject(table, kNSBFeedTableKey) != nil);
 }
 
 // Leaving a managed screen (feed or comments): note whether it left resting
@@ -2192,8 +2202,9 @@ static void *NSBCommentJumpTableForController(UIViewController *vc) {
 - (void)setContentOffset:(CGPoint)offset {
     ApolloNativeFeedSession *session = NSBSessionForView((UIView *)self);
     UIScrollView *sv = (UIScrollView *)self;
-    if (ApolloNativeFeedSearchEnabled()) NSBScheduleRevealCheck(sv);
-    if (ApolloNativeFeedSearchEnabled() && NSBRetargetApolloTopPark(sv, &offset.y)) {
+    BOOL managed = ApolloNativeFeedSearchEnabled() && objc_getAssociatedObject(self, kNSBFeedTableKey) != nil;
+    NSBScheduleRevealCheckForTable(sv, managed);
+    if (NSBRetargetApolloTopParkForTable(sv, managed, &offset.y)) {
         // A settled park on Apollo's idea of the top is code asking for the
         // top of the feed; the bar belongs with it.
         NSBArmReveal(sv, "top park (offset)");
@@ -2231,9 +2242,9 @@ static void *NSBCommentJumpTableForController(UIViewController *vc) {
         NSBSetHeaderHidden(sv, NSBIsSurfaced(sv));
     }
     // Last: a live scroll-back outranks every pin above it (see
-    // NSBTweenHoldsOffset).
+    // NSBTweenHoldsOffsetForSession).
     CGFloat tweenY = 0.0;
-    if (ApolloNativeFeedSearchEnabled() && NSBTweenHoldsOffset(sv, &tweenY) &&
+    if (ApolloNativeFeedSearchEnabled() && NSBTweenHoldsOffsetForSession(sv, session, &tweenY) &&
         fabs(offset.y - tweenY) > 0.5) {
         if (NSBTraceEnabled()) {
             ApolloLog(@"[NSBTrace] tween hold: %.1f -> %.1f", offset.y, tweenY);
@@ -2246,7 +2257,9 @@ static void *NSBCommentJumpTableForController(UIViewController *vc) {
 - (void)setBounds:(CGRect)bounds {
     ApolloNativeFeedSession *session = NSBSessionForView((UIView *)self);
     UIScrollView *sv = (UIScrollView *)self;
-    if (NSBTraceEnabled() && objc_getAssociatedObject(self, kNSBFeedTableKey) != nil &&
+    BOOL tagged = objc_getAssociatedObject(self, kNSBFeedTableKey) != nil;
+    BOOL managed = tagged && ApolloNativeFeedSearchEnabled();
+    if (NSBTraceEnabled() && tagged &&
         bounds.origin.y < -sv.adjustedContentInset.top - 4.0) {
         UIRefreshControl *rc = [sv respondsToSelector:@selector(refreshControl)]
             ? [(UITableView *)sv refreshControl] : nil;
@@ -2256,9 +2269,8 @@ static void *NSBCommentJumpTableForController(UIViewController *vc) {
                   rc ? NSStringFromCGRect(rc.frame) : @"-", (int)rc.hidden, rc.alpha,
                   (int)rc.isRefreshing);
     }
-    if (ApolloNativeFeedSearchEnabled()) NSBScheduleRevealCheck(sv);
-    if (NSBTraceEnabled() && ApolloNativeFeedSearchEnabled() &&
-        objc_getAssociatedObject(self, kNSBFeedTableKey) != nil &&
+    NSBScheduleRevealCheckForTable(sv, managed);
+    if (NSBTraceEnabled() && managed &&
         fabs(bounds.origin.y - sv.bounds.origin.y) > 0.01) {
         UIViewController *tvc = NSBFeedVCForView((UIView *)self);
         UISearchBar *tbar = tvc.navigationItem.searchController.searchBar;
@@ -2269,7 +2281,7 @@ static void *NSBCommentJumpTableForController(UIViewController *vc) {
                   bounds.origin.y, CGRectGetHeight(tbar.bounds), sv.safeAreaInsets.top,
                   sv.adjustedContentInset.top, sv.contentInset.top, (int)sv.isDragging);
     }
-    if (ApolloNativeFeedSearchEnabled() && NSBRetargetApolloTopPark(sv, &bounds.origin.y)) {
+    if (NSBRetargetApolloTopParkForTable(sv, managed, &bounds.origin.y)) {
         NSBArmReveal(sv, "top park (bounds)");
         if (NSBTraceEnabled()) {
             ApolloLog(@"[NSBTrace] retarget bounds -> %.1f (inTop=%.1f adjTop=%.1f)",
@@ -2295,7 +2307,7 @@ static void *NSBCommentJumpTableForController(UIViewController *vc) {
     // bounds.origin IS contentOffset and Texture re-parks through setBounds:
     // too, so the tween hold has to carry on both setters or it doesn't hold.
     CGFloat tweenY = 0.0;
-    if (ApolloNativeFeedSearchEnabled() && NSBTweenHoldsOffset(sv, &tweenY) &&
+    if (ApolloNativeFeedSearchEnabled() && NSBTweenHoldsOffsetForSession(sv, session, &tweenY) &&
         fabs(bounds.origin.y - tweenY) > 0.5) {
         bounds.origin.y = tweenY;
     }

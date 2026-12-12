@@ -42,6 +42,15 @@
       "subtitle": "Standard Apollo-Reborn build",
       "versions": [
         {
+          "version": "4.6.3",
+          "buildVersion": "300",
+          "marketingVersion": "4.6.3",
+          "date": "2026-12-12T14:39:05Z",
+          "localizedDescription": "Fixes\n- Give a video or GIF held in the feed the same menu you get when you hold it inside the post: Copy Link, Save Video and Share, or Copy GIF, Save GIF and Share for a GIF, instead of Apollo's older four-item menu. Copy Link and Share now give the post's v.redd.it link instead of the silent playback file, and a GIF another site has since removed is copied, shared and saved from Reddit's own copy (#1879 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)\n- Open Gallery View's menu again when you hold a picture right after closing its menu, instead of ignoring every hold for the next 1-2 seconds on iPhone with Liquid Glass (#1879 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)\n- Fix the iPad tabs with Liquid Glass: Profile Picture Tab Icon shows your avatar instead of the account name, Icon-Only Tab Bar is offered, the top tabs slide away and come back with the header under Hide Header on Scroll, and the selected top tab takes your theme's accent instead of system blue. The bottom tabs are now the same bar iPhone uses, so Hide Style (Fade, Down and Minimize on iPad), badges and Swipe Tab Bar to Navigate work as they do on iPhone (#1870 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1870): @IllIIllIllIllII)\n- Line up Community Highlights with the post column on the unfolded iPhone Duo with Focused on, instead of spanning the whole feed; it follows the Original/Focused toggle, rotation and folding (#1876 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1876): @IllIIllIllIllII)",
+          "downloadURL": "https://github.com/paradoxally/Apollo-Reborn/releases/download/v1.15.11_4.6.3/Apollo-Reborn-4.6.3.ipa",
+          "size": 98452980
+        },
+        {
           "version": "4.6.2",
           "buildVersion": "300",
           "marketingVersion": "4.6.2",
@@ -204,24 +213,15 @@
           "size": 96839226
         }
       ],
-      "version": "4.6.2",
-      "marketingVersion": "4.6.2",
-      "versionDate": "2026-12-08T23:59:24Z",
-      "versionDescription": "Features\n- Ask Vote in Apollo? the first time an open poll is tapped while Polls is off, instead of going straight to reddit.com in the in-app browser, where a poll in a private subreddit showed \"Page not found\". Turn On Polls turns the setting on and shows the poll's Vote button right away; Open in Browser keeps the old behavior and doesn't ask again (#1863 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1863): @IllIIllIllIllII)\n\nFixes\n- Fix a crash when a comment is tapped just as the comment list changes, and a crash on the next keystroke after picking a u/ or r/ suggestion in the composer (#1849 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1849): @icpryde)\n- Show each subreddit's own posts with Use GraphQL (Beta) on, instead of the first subreddit's posts under the second one's name, and draw GIFs in comments instead of \"[Unknown Image]\" (#1842 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1842): @icpryde)\n- Say \"No posts to show. u/name may keep their posts hidden.\" on someone else's empty Posts list, since Reddit returns nothing for profiles that hide their posts, and \"No posts in this time range\" for a short Top or Controversial range, the same as Comments (#1864 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1864): @icpryde)\n- Play GIFs and videos at the top of a post and in the feed again with iPad Layout on, instead of leaving them on the blurred preview (#1848 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1848): @icpryde)\n- Keep iPad Layout's tabs when Tab Bar Position was set to Bottom, start the page below the tabs in portrait, and put a search button in the tabs' row on the Search tab instead of a field under them (#1868 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1868), #1867 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1867), #1869 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1869): @IllIIllIllIllII)\n- Give a held post or comment the highlight for Apollo's own light or dark mode with a custom theme, instead of the other mode's color when Apollo and the iPhone disagree (#1865 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1865): @IllIIllIllIllII)\n- Check For You, not Best, in Home's sort menu on the classic look while For You is the Home feed (#1850 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1850): @IllIIllIllIllII)\n- Let a pinch in Gallery View zoom out even when its first finger started a swipe back to the feed (#1852 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1852): @IllIIllIllIllII)\n- Fix the unfolded iPhone Duo in landscape: Gallery View fills the screen while the Feed Sidebar slides away, a Community Highlights card opens its post on top of the subreddit so Back returns to it, a profile's ••• and Accounts buttons sit below a Live Activity, and each Interface settings section keeps its own note after a tab switch (#1851 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1851), #1855 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1855), #1853 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1853), #1873 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1873): @IllIIllIllIllII)",
-      "downloadURL": "https://github.com/paradoxally/Apollo-Reborn/releases/download/v1.15.11_4.6.2/Apollo-Reborn-4.6.2.ipa",
-      "size": 98447308
+      "version": "4.6.3",
+      "marketingVersion": "4.6.3",
+      "versionDate": "2026-12-12T14:39:05Z",
+      "versionDescription": "Fixes\n- Give a video or GIF held in the feed the same menu you get when you hold it inside the post: Copy Link, Save Video and Share, or Copy GIF, Save GIF and Share for a GIF, instead of Apollo's older four-item menu. Copy Link and Share now give the post's v.redd.it link instead of the silent playback file, and a GIF another site has since removed is copied, shared and saved from Reddit's own copy (#1879 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)\n- Open Gallery View's menu again when you hold a picture right after closing its menu, instead of ignoring every hold for the next 1-2 seconds on iPhone with Liquid Glass (#1879 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)\n- Fix the iPad tabs with Liquid Glass: Profile Picture Tab Icon shows your avatar instead of the account name, Icon-Only Tab Bar is offered, the top tabs slide away and come back with the header under Hide Header on Scroll, and the selected top tab takes your theme's accent instead of system blue. The bottom tabs are now the same bar iPhone uses, so Hide Style (Fade, Down and Minimize on iPad), badges and Swipe Tab Bar to Navigate work as they do on iPhone (#1870 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1870): @IllIIllIllIllII)\n- Line up Community Highlights with the post column on the unfolded iPhone Duo with Focused on, instead of spanning the whole feed; it follows the Original/Focused toggle, rotation and folding (#1876 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1876): @IllIIllIllIllII)",
+      "downloadURL": "https://github.com/paradoxally/Apollo-Reborn/releases/download/v1.15.11_4.6.3/Apollo-Reborn-4.6.3.ipa",
+      "size": 98452980
     }
   ],
   "news": [
-    {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.16.3 (Standard)",
-      "identifier": "v1.15.11_3.16.3",
-      "caption": "Apollo-Reborn update available",
-      "date": "2026-09-14T12:36:25Z",
-      "tintColor": "#F0542D",
-      "imageURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/lg-icons.jpg",
-      "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.16.3"
-    },
     {
       "title": "Apollo v1.15.11 / Apollo-Reborn v3.17.0 (Standard)",
       "identifier": "v1.15.11_3.17.0",
@@ -482,6 +482,15 @@
       "tintColor": "#F0542D",
       "imageURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/lg-icons.jpg",
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.6.2"
+    },
+    {
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.3 (Standard)",
+      "identifier": "v1.15.11_4.6.3",
+      "caption": "Apollo-Reborn update available",
+      "date": "2026-12-12T14:39:05Z",
+      "tintColor": "#F0542D",
+      "imageURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/lg-icons.jpg",
+      "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.6.3"
     }
   ],
   "iconURL": "https://apolloreborn.app/assets/icon.png",

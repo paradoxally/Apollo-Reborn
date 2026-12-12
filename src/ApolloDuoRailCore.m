@@ -229,16 +229,14 @@ CGFloat ApolloDuoRailFeedContentWidth(UITableView *table) {
     return MIN(CGRectGetWidth(table.bounds), MAX(0.0, width));
 }
 
-static BOOL ApolloDuoCoverShouldApplyForTabs(UITabBarController *tabs) {
+BOOL ApolloDuoCoverChromeIsActive(void) {
+    // Cover chrome needs two displays, so a single-screen device skips the
+    // tab bar lookup (Pixel Pals asks this from many places).
+    if (!ApolloDuoRailDualDisplays()) return NO;
+    UITabBarController *tabs = (UITabBarController *)ApolloMainTabBarController();
     if (![tabs isKindOfClass:[UITabBarController class]] || !tabs.isViewLoaded) return NO;
     if (tabs.traitCollection.horizontalSizeClass == UIUserInterfaceSizeClassRegular) return NO;
-    return ApolloDuoCoverChromeShouldApply(0, ApolloDuoRailDualDisplays() ? 1 : 0);
-}
-
-BOOL ApolloDuoCoverChromeIsActive(void) {
-    if (ApolloDuoRailIsRegularPhone()) return NO;
-    UITabBarController *tabs = (UITabBarController *)ApolloMainTabBarController();
-    return ApolloDuoCoverShouldApplyForTabs(tabs);
+    return ApolloDuoCoverChromeShouldApply(0, 1);
 }
 
 BOOL ApolloDuoUsesCoverContentInsets(void) {

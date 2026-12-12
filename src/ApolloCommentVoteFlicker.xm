@@ -325,8 +325,13 @@ static void ApolloVFEnsureSynchronousDisplay(NSArray *cells, const char *stage) 
 // contents. Arming and flushing there redraws an already-visible bubble on the
 // main thread each time. So didEnterHierarchy only arms the subtree and flushes
 // it when a drawing leaf is actually on screen without contents, which is the
-// state that flickers. Once armed, a subtree stays synchronous for its
-// lifetime; Apollo's replacement subtree is armed inside
+// state that flickers. A bubble that was never armed still gets caught: when
+// Texture discards its contents under a pushed controller, its leaves stay
+// loaded, attached and sized, so the swipe-back re-entry sees nil contents and
+// redraws it synchronously before the first frame. Arming every bubble up front
+// instead would move each scrolled-in icon redraw onto the main thread. Once
+// armed, a subtree stays synchronous for its lifetime; Apollo's replacement
+// subtree is armed inside
 // readCommentsUpdatedWithNotification:. This avoids navigation timing
 // assumptions and does not make the post body, media, or the rest of the feed
 // draw synchronously.

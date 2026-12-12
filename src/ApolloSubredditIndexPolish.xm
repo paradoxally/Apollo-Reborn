@@ -775,15 +775,18 @@ static BOOL ApolloSubredditIndexOwningTitleLooksLikeSubreddits(UITableView *tabl
 static BOOL ApolloSubredditIndexShouldInspectTable(UITableView *tableView) {
     if (!tableView) return NO;
     if ([objc_getAssociatedObject(tableView, &kApolloSubredditIndexTableKey) boolValue]) return YES;
+    // Read the cached verdict before touching the data source: on a Texture
+    // table that is an NSProxy, and -isKindOfClass: on it goes through message
+    // forwarding on every layout pass.
+    if ([objc_getAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey) boolValue]) return NO;
 
     id owner = (id)tableView.dataSource;
     if (!owner) owner = (id)tableView.delegate;
     Class redditListClass = ApolloClassRedditListViewController;
-    // The controller's title can disappear while UIKit reparents it into the
-    // Duo sidebar. Its data source identity remains stable through that move.
-    if (redditListClass && [owner isKindOfClass:redditListClass]) return YES;
-    if ([objc_getAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey) boolValue]) return NO;
-    if (owner && redditListClass && ![owner isMemberOfClass:redditListClass]) {
+    if (owner && redditListClass) {
+        // The controller's title can disappear while UIKit reparents it into the
+        // Duo sidebar. Its data source identity remains stable through that move.
+        if ([owner isKindOfClass:redditListClass]) return YES;
         objc_setAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         return NO;
     }
@@ -791,11 +794,13 @@ static BOOL ApolloSubredditIndexShouldInspectTable(UITableView *tableView) {
     UIViewController *vc = ApolloSubredditIndexOwningViewController(tableView);
     NSString *title = vc.navigationItem.title ?: vc.title;
     if ([title isEqualToString:@"Subreddits"]) return YES;
-    // Do not cache the early detached/no-title state: Apollo can install the
-    // title after the first table layout. Once an owning controller has a
-    // different non-empty title, this table will never become the subreddit
-    // index, so every later scroll-time layout becomes one association read.
-    if (vc && title.length > 0) {
+    // A table with no data source yet may still become the subreddit list, and
+    // the title lookup can land on the Duo sidebar's container instead of the
+    // list. The negative is only safe to cache when the class lookup is
+    // missing, which leaves the title as the sole signal. Do not cache the
+    // early no-title state either: Apollo can install the title after the
+    // first table layout.
+    if (!redditListClass && vc && title.length > 0) {
         objc_setAssociatedObject(tableView, &kApolloSubredditIndexNotSubredditsTableKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     return NO;
@@ -935,6 +940,13 @@ static void ApolloSubredditIndexScrollToTitle(UITableView *tableView, NSString *
         }
     }
     ApolloLog(@"[SubredditIndex] selected title=%@ section=%ld", title, (long)section);
+}
+
+// Texture vends every feed and comment row through _ASTableViewCell; the
+// subreddit list never does, so its cell hooks can skip those outright.
+static BOOL ApolloSubredditIndexIsTextureCell(UITableViewCell *cell) {
+    Class textureCellClass = ApolloClassASTableViewCell;
+    return textureCellClass && [cell isKindOfClass:textureCellClass];
 }
 
 static UITableView *ApolloSubredditIndexTableForCell(UITableViewCell *cell) {
@@ -2231,8 +2243,8 @@ static void ApolloSubredditIndexInstallOrUpdate(UITableView *tableView) {
 // Cheap enough for layoutSubviews: a hash lookup plus an isEqual guard, so the
 // color is written once per theme/appearance change, not per frame.
 static void ApolloSubredditIndexApplyNativeIndexAccent(UITableView *tableView) {
-    if (ApolloSubredditEnhancementsEnabled() || !tableView) return;
-    if (![sApolloSubredditKnownTables containsObject:tableView]) return;
+    if (!tableView || ![sApolloSubredditKnownTables containsObject:tableView]) return;
+    if (ApolloSubredditEnhancementsEnabled()) return;
     ApolloSubredditIndexSetNativeIndexReplaced(tableView, NO);
     UIColor *accent = ApolloSubredditIndexResolvedColor(ApolloThemeAccentColor(), tableView.traitCollection);
     if (!accent) return;
@@ -3424,6 +3436,10 @@ static BOOL ApolloNativeIndexHooksAreCompatible(Class indexClass) {
 
 - (void)layoutSubviews {
     %orig;
+    // The subreddit list is a plain UIKit table. Texture's tables (feed,
+    // comments) lay out on every scroll frame and never carry its index.
+    Class textureTableClass = ApolloClassASTableView;
+    if (textureTableClass && [self isKindOfClass:textureTableClass]) return;
     // Wait for the enclosing split column's layout to finish before placing
     // the sibling overlay; the table's own callback can precede that resize.
     // This hook runs for every table, so reject unrelated/offscreen tables
@@ -3986,6 +4002,10 @@ static void ApolloSubredditIndexRefreshHeadersForController(UIViewController *co
 %hook UITableViewCell
 
 - (void)prepareForReuse {
+    if (ApolloSubredditIndexIsTextureCell((UITableViewCell *)self)) {
+        %orig;
+        return;
+    }
     // Restore only before Apollo's reuse/configuration pass. Replaying the old
     // snapshot afterwards can replace newly themed colors with those from the
     // other display/appearance. Forget it so the next row gets a fresh baseline.
@@ -4020,6 +4040,7 @@ static void ApolloSubredditIndexRefreshHeadersForController(UIViewController *co
 
 - (void)setHighlighted:(BOOL)highlighted animated:(BOOL)animated {
     %orig;
+    if (ApolloSubredditIndexIsTextureCell((UITableViewCell *)self)) return;
     UITableView *tableView = ApolloSubredditIndexTableForCell((UITableViewCell *)self);
     if (!ApolloSubredditIndexTableAlreadyRecognised(tableView)) return;
     ApolloSubredditIndexApplyModernPressedCellSelectionChrome((UITableViewCell *)self);
@@ -4036,6 +4057,7 @@ static void ApolloSubredditIndexRefreshHeadersForController(UIViewController *co
 
 - (void)setSelected:(BOOL)selected animated:(BOOL)animated {
     %orig;
+    if (ApolloSubredditIndexIsTextureCell((UITableViewCell *)self)) return;
     UITableView *tableView = ApolloSubredditIndexTableForCell((UITableViewCell *)self);
     if (!ApolloSubredditIndexTableAlreadyRecognised(tableView)) return;
     ApolloSubredditIndexApplyModernPressedCellSelectionChrome((UITableViewCell *)self);

@@ -38,12 +38,12 @@
 extern "C" {
 #endif //__cplusplus
 
+struct mach_header;
+
 /*
  * A structure representing a particular intended rebinding from a symbol
  * name to its replacement
  */
-struct mach_header;
-
 struct rebinding {
   const char *name;
   void *replacement;
@@ -65,6 +65,12 @@ int rebind_symbols(struct rebinding rebindings[], size_t rebindings_nel);
  * Rebinds as above, but only in the specified image. The header should point
  * to the mach-o header, the slide should be the slide offset. Others as above.
  */
+FISHHOOK_VISIBILITY
+int rebind_symbols_image(void *header,
+                         intptr_t slide,
+                         struct rebinding rebindings[],
+                         size_t rebindings_nel);
+
 /*
  * Like rebind_symbols, but only rebinds images the filter accepts, now and as
  * later images load. Images in the dyld shared cache are skipped before the
@@ -79,12 +85,6 @@ FISHHOOK_VISIBILITY
 int rebind_symbols_filtered(struct rebinding rebindings[],
                             size_t rebindings_nel,
                             rebind_image_filter filter);
-
-FISHHOOK_VISIBILITY
-int rebind_symbols_image(void *header,
-                         intptr_t slide,
-                         struct rebinding rebindings[],
-                         size_t rebindings_nel);
 
 #ifdef __cplusplus
 }

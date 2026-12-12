@@ -77,7 +77,8 @@ static void ApolloRouteUpdatesSaveCache(NSURL *url, NSData *data, NSString *etag
 // A 304 changes nothing but when the file was last confirmed. That time is the
 // file's modification date, so the unchanged plist isn't re-encoded and
 // rewritten on main every 15 minutes. If the file is gone (iOS can purge
-// Caches while the app runs), write it again from memory as before.
+// Caches while the app runs), write it again from memory as before; a cache
+// folder that stays unwritable pays that full save on every 304.
 static void ApolloRouteUpdatesTouchCache(NSURL *url) {
     BOOL touched = [[NSFileManager defaultManager] setAttributes:@{NSFileModificationDate: [NSDate date]}
                                                     ofItemAtPath:ApolloRouteUpdatesCacheFile().path error:NULL];

@@ -113,15 +113,20 @@ static ApolloUpdateManifestCache *ApolloUpdateCache(void) {
 // Ephemeral with a fixed User-Agent: no cookies or implicit URL cache. Only the
 // public manifest and its ETag are saved by ApolloUpdateManifestCache; the default
 // CFNetwork UA (app name + OS build) isn't sent to GitHub.
-static NSURLSession *ApolloUpdateSession(void) {
-    NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
-    config.HTTPShouldSetCookies = NO;
-    config.HTTPCookieStorage = nil;
-    config.URLCache = nil;
-    config.timeoutIntervalForRequest = 15;
-    config.timeoutIntervalForResource = 30;
-    config.HTTPAdditionalHeaders = @{@"User-Agent": @"Apollo-Reborn"};
-    return [NSURLSession sessionWithConfiguration:config];
+NSURLSession *ApolloUpdateSharedSession(void) {
+    static NSURLSession *session;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+        config.HTTPShouldSetCookies = NO;
+        config.HTTPCookieStorage = nil;
+        config.URLCache = nil;
+        config.timeoutIntervalForRequest = 15;
+        config.timeoutIntervalForResource = 30;
+        config.HTTPAdditionalHeaders = @{@"User-Agent": @"Apollo-Reborn"};
+        session = [NSURLSession sessionWithConfiguration:config];
+    });
+    return session;
 }
 
 static void ApolloUpdateFetchLatest(void (^completion)(ApolloUpdateInfo *latest)) {
@@ -129,7 +134,7 @@ static void ApolloUpdateFetchLatest(void (^completion)(ApolloUpdateInfo *latest)
     NSString *variantKey = ApolloUpdateReleaseVariantKey();
     ApolloUpdateHandoff handoff = ApolloUpdateInstallHandoff();
     NSURLRequest *request = [ApolloUpdateCache() requestForURL:url variantKey:variantKey];
-    NSURLSession *session = ApolloUpdateSession();
+    NSURLSession *session = ApolloUpdateSharedSession();
 
     [[session dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -144,7 +149,6 @@ static void ApolloUpdateFetchLatest(void (^completion)(ApolloUpdateInfo *latest)
             completion(latest);
         });
     }] resume];
-    [session finishTasksAndInvalidate];
 }
 
 // Fetched when the update sheet appears: the source JSON carries the notes of every release
@@ -158,7 +162,7 @@ void ApolloUpdateFetchReleaseNotes(ApolloUpdateInfo *info, void (^completion)(NS
     if (!url) { dispatch_async(dispatch_get_main_queue(), ^{ completion(nil); }); return; }
     NSString *installed = ApolloUpdateInstalledVersion();
     NSString *latest = info.version;
-    NSURLSession *session = ApolloUpdateSession();
+    NSURLSession *session = ApolloUpdateSharedSession();
     [[session dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? [(NSHTTPURLResponse *)response statusCode] : 0;
         NSArray<ApolloUpdateReleaseNotes *> *notes = nil;
@@ -170,7 +174,6 @@ void ApolloUpdateFetchReleaseNotes(ApolloUpdateInfo *info, void (^completion)(NS
                   (long)status, error.localizedDescription ?: @"none", (long)(notes ? notes.count : -1));
         dispatch_async(dispatch_get_main_queue(), ^{ completion(notes); });
     }] resume];
-    [session finishTasksAndInvalidate];
 }
 
 static void ApolloUpdateApplyResult(ApolloUpdateInfo *latest) {

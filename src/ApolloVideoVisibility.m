@@ -102,7 +102,11 @@ static void ApolloInstallVideoVisibility(const struct mach_header *header, intpt
     ApolloLog(@"[VideoVisibility] %@ autoplay geometry hook installed", apollo ? @"Apollo" : @"Texture");
 }
 
+// The native rectangle this matches needs a vertical tab bar, which only the
+// Duo rail has. Elsewhere the rebind would only add a window walk to every
+// autoplay visibility check.
 __attribute__((constructor)) static void ApolloVideoVisibilityInit(void) {
+    if (!ApolloDeviceIsDuo()) return;
     sOriginalContainsPoint = CGRectContainsPoint;
     _dyld_register_func_for_add_image(ApolloInstallVideoVisibility);
 }

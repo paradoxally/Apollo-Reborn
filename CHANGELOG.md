@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 ## [v4.7.0] - 2026-12-13
 
+### Important
+
+- **4.7.0 is the last release with six IPAs.** From **4.8.0**, Apollo Reborn ships as two IPAs, **Apollo Reborn** and **Apollo Reborn No Extensions**, both built with Liquid Glass. The classic look becomes a switch in **Settings > Apollo Reborn > Interface > Appearance** instead of a separate IPA.
+- **Updating to 4.7.0 is strongly recommended**, above all on a classic IPA. This version records which IPA it runs, so 4.8.0 can turn Liquid Glass off for classic installs and keep the look they use now. Open 4.7.0 at least once before updating to 4.8.0; on iOS 26 and later, an install that skips it opens 4.8.0 with Liquid Glass on.
+
 ### Performance
 
 Apollo Reborn now does less of its own work while a feed or comment thread scrolls and while it launches. In our simulator tests, with all of the changes below together, its share of the main thread's busy time while scrolling fell from **10.1% to 5.2%**. Those tests had **Subreddit List Enhancements** off; with it on, as it is by default, the drop is smaller.
@@ -18,7 +23,7 @@ Apollo Reborn now does less of its own work while a feed or comment thread scrol
 
 ### Features
 
-- Get ready for **4.8.0**, which ships as two Liquid Glass IPAs instead of six: this version records whether it runs a classic or a Liquid Glass IPA, so an install on the classic IPA keeps Apollo's classic look after updating. Open 4.7.0 at least once before updating to 4.8.0 (#112: @paradoxally)
+- Record whether this install runs a classic or a Liquid Glass IPA, so **4.8.0** can keep classic installs on the classic look (#112: @paradoxally)
 
 ## [v4.6.3] - 2026-12-11
 

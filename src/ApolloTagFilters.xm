@@ -64,7 +64,26 @@ static const void *kApolloTagNativeObscuredKey = &kApolloTagNativeObscuredKey; /
 
 static RDKLink *ApolloTagLinkFromCell(id cell) {
     if (!cell) return nil;
-    id v = ApolloObjectIvar(cell, "link");
+    // Every post-cell layout reads this. Both post cell classes alternate in
+    // a feed, so remember the ivar for the last two classes seen on main.
+    Class cls = object_getClass(cell);
+    Ivar ivar = NULL;
+    if (NSThread.isMainThread) {
+        static Class classes[2];
+        static Ivar ivars[2];
+        if (classes[0] == cls) ivar = ivars[0];
+        else if (classes[1] == cls) ivar = ivars[1];
+        else {
+            ivar = class_getInstanceVariable(cls, "link");
+            classes[1] = classes[0];
+            ivars[1] = ivars[0];
+            classes[0] = cls;
+            ivars[0] = ivar;
+        }
+    } else {
+        ivar = class_getInstanceVariable(cls, "link");
+    }
+    id v = object_getIvar(cell, ivar);
     if ([v isMemberOfClass:ApolloClassRDKLink]) return (RDKLink *)v;
     return nil;
 }
@@ -746,14 +765,40 @@ static void ApolloTagRemoveBlurOverlay(id cell) {
 
 // MARK: - Apply / refresh decision
 
+// Whether any post can get a non-"none" decision: the master switch plus a
+// global tag switch or a per-subreddit override that turns a tag on. With the
+// master switch on and every tag off, each post-cell layout used to read the
+// link and write three associations only to decide "none". Main thread only;
+// the overrides dictionary is replaced, never mutated, so its pointer says
+// when to look again.
+static BOOL ApolloTagFiltersCanMatch(void) {
+    if (!sTagFilterEnabled) return NO;
+    if (sTagFilterNSFW || sTagFilterSpoiler) return YES;
+    static NSDictionary *checkedOverrides;
+    static BOOL overridesCanMatch;
+    NSDictionary *overrides = sTagFilterSubredditOverrides;
+    if (overrides != checkedOverrides) {
+        checkedOverrides = overrides;
+        overridesCanMatch = NO;
+        for (id override in overrides.objectEnumerator) {
+            if (![override isKindOfClass:[NSDictionary class]]) continue;
+            for (NSString *tag in @[@"nsfw", @"spoiler"]) {
+                id value = ((NSDictionary *)override)[tag];
+                if ([value isKindOfClass:[NSNumber class]] && [value boolValue]) overridesCanMatch = YES;
+            }
+        }
+    }
+    return overridesCanMatch;
+}
+
 static void ApolloTagApplyDecisionToCell(id cell) {
     if (!cell) return;
-    // Feature off: skip the link ivar-walk + associated-object churn this
-    // otherwise pays on every post-cell layout during scrolling. A cell that
-    // still carries state from when the filter WAS on gets the same teardown
-    // the "none" decision below performs (a nil decision reads as "none"
-    // everywhere it is consumed).
-    if (!sTagFilterEnabled) {
+    // Nothing can match: skip the link ivar-walk + associated-object churn
+    // this otherwise pays on every post-cell layout during scrolling. A cell
+    // that still carries state from when a filter DID apply gets the same
+    // teardown the "none" decision below performs (a nil decision reads as
+    // "none" everywhere it is consumed).
+    if (!ApolloTagFiltersCanMatch()) {
         if (objc_getAssociatedObject(cell, kApolloTagOverlaysKey) ||
             objc_getAssociatedObject(cell, kApolloTagDecisionKey)) {
             objc_setAssociatedObject(cell, kApolloTagDecisionKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -764,6 +809,11 @@ static void ApolloTagApplyDecisionToCell(id cell) {
     }
     RDKLink *link = ApolloTagLinkFromCell(cell);
     NSString *decision = ApolloTagFilterDecisionForLink(link);
+    // Most posts carry no tag. The applied link is written before any other
+    // tag state on a cell and is never cleared (the switched-off teardown
+    // keeps it), so a cell without one has no decision, overlay, reveal or
+    // latch to reset, and "none" needs no writes.
+    if ([decision isEqualToString:@"none"] && !objc_getAssociatedObject(cell, kApolloTagAppliedLinkKey)) return;
 
     // Reset per-overlay revealed kinds if cell was reused for a different link.
     void *appliedLinkPtr = (__bridge void *)link;

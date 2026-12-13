@@ -3,7 +3,7 @@
   "distribution": {
     "sourceBaseURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main",
     "manifestOutput": "release-manifest.json",
-    "twoBuildsAfter": "4.6.3"
+    "twoBuildsAfter": "4.7.0"
   },
   "source": {
     "iconURL": "https://apolloreborn.app/assets/icon.png",

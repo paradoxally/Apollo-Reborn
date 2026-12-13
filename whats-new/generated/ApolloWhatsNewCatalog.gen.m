@@ -43,6 +43,7 @@ static const ApolloWhatsNewReleaseEntry kWhatsNewReleases[] = {
     { "4.4.0", "What's New in Apollo Reborn" },
     { "4.5.0", "What's New in Apollo Reborn" },
     { "4.6.0", "What's New in Apollo Reborn" },
+    { "4.7.0", "What's New in Apollo Reborn" },
 };
 
 static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
@@ -200,6 +201,10 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.6.0", "line.horizontal.3.decrease.circle", "Tidier Filters & Blocks", "Every list folds and shows its count, and adding works the same everywhere." },
     { "4.6.0", "hand.raised.fill", "Less Tracking", "Apollo stops sending the same device ID and Reddit cookies with every account." },
     { "4.6.0", "paperplane.fill", "API-Key-Free Posting", "Accounts Reddit asks for a captcha can post again, and image posts report their result." },
+    { "4.7.0", "speedometer", "Smoother Scrolling", "Apollo Reborn does less of its own work while feeds and threads scroll." },
+    { "4.7.0", "bolt.fill", "Quicker Launch", "Apollo Reborn starts up without searching every system library first." },
+    { "4.7.0", "leaf.fill", "Lighter in the Background", "iPhone Duo code stays off other iPhones, and saves and update checks do less." },
+    { "4.7.0", "arrow.triangle.2.circlepath", "Ready for the Next Update", "The last update with six downloads. Open it once so the next update keeps your look." },
 };
 
 static NSString *S(const char *value) { return [NSString stringWithUTF8String:value]; }

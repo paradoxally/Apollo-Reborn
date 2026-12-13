@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.7.0] - 2026-12-13
+
+### Important
+
+- **This is the last update with six different downloads.** Starting with the next release there will be just two: **Apollo Reborn** and **Apollo Reborn No Extensions**. Both come with Liquid Glass, and if you prefer the classic look, you can switch to it any time in **Settings > Apollo Reborn > Interface > Appearance**.
+- **Updating to 4.7.0 is strongly recommended.** Open it at least once before moving on: if you use a classic download today, that's how the classic look carries over. If you skip it, the next release opens with Liquid Glass on (iOS 26 and later), and you'll need to switch it off yourself.
+
+### Performance
+
+Apollo Reborn now does less of its own work while a feed or comment thread scrolls and while it launches. In our simulator tests, with all of the changes below together, its share of the main thread's busy time while scrolling fell from **10.1% to 5.2%**. Those tests had **Subreddit List Enhancements** off; with it on, as it is by default, the drop is smaller.
+
+- Improve **scrolling** — feed posts no longer redraw the comment count each time they scroll back on screen, each **flair** is measured once instead of on every layout pass, **link previews** no longer walk every post and comment as it loads, and the **subreddit list**'s index checks no longer run on feeds and comment threads (#107, #108, #109, #110: @paradoxally)
+- Keep **iPhone Duo** code off other iPhones: its tab bar lookups, cell hooks and account sheet hooks no longer run on every scroll (#111, #114, #115: @paradoxally)
+- Make **Recently Read** watch only its own list of read posts instead of every list of that kind in the app, removing about **195,000 checks per feed scroll** in our tests (#115: @paradoxally)
+- Improve **launch** — the tweak patches only Apollo's own code at startup instead of searching about **2,000 system libraries** first, taking about **35 ms** off its launch work in our tests (#113: @paradoxally)
+- Use less memory and do less in the background — saving the **subreddit icon** list skips re-encoding up to 5,000 icons when nothing changed (**32 ms to 1.4 ms** per save), update checks reuse one connection to GitHub, and **Gallery View** keeps **13% less** post data (#114: @paradoxally)
+
+### Features
+
+- Record whether this install runs a classic or a Liquid Glass IPA, so the next release can keep classic installs on the classic look (#112: @paradoxally)
+
 ## [v4.6.3] - 2026-12-11
 
 ### Fixes
@@ -1900,6 +1921,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.7.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.3...v1.15.11_4.7.0
 [v4.6.3]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.2...v1.15.11_4.6.3
 [v4.6.2]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.1...v1.15.11_4.6.2
 [v4.6.1]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.0...v1.15.11_4.6.1

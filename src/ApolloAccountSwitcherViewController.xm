@@ -1859,6 +1859,10 @@ BOOL ApolloIsAccountSheetContent(UIView *view) {
     return NO;
 }
 
+// ApolloIsAccountSheetContent is NO on every other device, so these two hooks
+// on every UIView and UIViewController install only on Duo (see %ctor).
+%group ApolloAccountSheetDuoMargins
+
 %hook UIView
 - (void)setSafeAreaInsets:(UIEdgeInsets)insets {
     if ((insets.left > 0.0 || insets.right > 0.0) && ApolloIsAccountSheetContent(self)) {
@@ -1888,6 +1892,8 @@ BOOL ApolloIsAccountSheetContent(UIView *view) {
     }
     return margins;
 }
+%end
+
 %end
 
 static void ApolloInstallAccountSwitcherOverlay(UIViewController *host) {
@@ -2175,3 +2181,8 @@ static BOOL ApolloAccountSwitcherUsesNativeSheet(void) {
 }
 
 %end
+
+%ctor {
+    %init;
+    if (ApolloDeviceIsDuo()) %init(ApolloAccountSheetDuoMargins);
+}

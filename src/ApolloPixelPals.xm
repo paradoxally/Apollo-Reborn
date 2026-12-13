@@ -906,6 +906,10 @@ static BOOL ApolloPixelPalsBlockedByModal(UIWindow *window) {
     return NO;
 }
 
+// Duo placement only: installed when ApolloDeviceIsDuo() (see %ctor). On any
+// other phone ApolloDuoPalScheduleUpdate returns without doing anything, but
+// only after enumerating the screens on every window layout pass.
+%group ApolloDuoPalPlacementHooks
 %hook _TtC6Apollo15ThemeableWindow
 
 - (void)layoutSubviews {
@@ -920,13 +924,19 @@ static BOOL ApolloPixelPalsBlockedByModal(UIWindow *window) {
     ApolloDuoPalScheduleUpdate((UIWindow *)self);
 }
 
+%end
+%end
+
+%hook _TtC6Apollo15ThemeableWindow
+
 // Views Apollo adds to the window positioned from the stock pill: the tap flash
 // (sub_10030d6c4) and the hearts / food / emotes placed next to the pal
 // (PixelPalAddedSceneElementImageView). Both are framed before being added.
 - (void)addSubview:(UIView *)view {
     UIWindow *window = (UIWindow *)self;
-    BOOL nativePal = [NSStringFromClass(view.class) isEqualToString:@"Apollo.PixelPalView"];
-    BOOL nativePill = [NSStringFromClass(view.class) isEqualToString:@"Apollo.FauxCutOutView"];
+    BOOL duo = ApolloDeviceIsDuo();
+    BOOL nativePal = duo && [NSStringFromClass(view.class) isEqualToString:@"Apollo.PixelPalView"];
+    BOOL nativePill = duo && [NSStringFromClass(view.class) isEqualToString:@"Apollo.FauxCutOutView"];
     if (ApolloDuoDeviceDetected() && (nativePal || nativePill)) {
         view.hidden = YES;
         if (nativePal && [view isKindOfClass:SKView.class]) ((SKView *)view).paused = YES;
@@ -963,12 +973,9 @@ static BOOL ApolloPixelPalsBlockedByModal(UIWindow *window) {
             view.frame = f;
         }
     }
-    UIView *addedView = ApolloDuoPalStageAddedToy(window, view);
+    UIView *addedView = duo ? ApolloDuoPalStageAddedToy(window, view) : view;
     %orig(addedView);
-    if ([NSStringFromClass(view.class) isEqualToString:@"Apollo.PixelPalView"] ||
-        [NSStringFromClass(view.class) isEqualToString:@"Apollo.FauxCutOutView"]) {
-        ApolloDuoPalScheduleUpdate(window);
-    }
+    if (nativePal || nativePill) ApolloDuoPalScheduleUpdate(window);
 }
 
 // Suppress the Pixel Pals menu while media / a website / any modal is open or
@@ -1028,4 +1035,5 @@ static BOOL ApolloPixelPalsBlockedByModal(UIWindow *window) {
         ApolloLog(@"[PixelPals] notify_dogBark: not found; Duo status bar taps keep Apollo's Pixel Pals check");
     }
     %init;
+    if (ApolloDeviceIsDuo()) %init(ApolloDuoPalPlacementHooks);
 }

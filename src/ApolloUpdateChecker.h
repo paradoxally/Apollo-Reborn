@@ -34,6 +34,12 @@ BOOL ApolloUpdateChecksAvailable(void);
 void ApolloUpdateFetchReleaseNotes(ApolloUpdateInfo *info,
                                    void (^completion)(NSArray<ApolloUpdateReleaseNotes *> *_Nullable notes));
 
+// The one session for the tweak's raw.githubusercontent.com checks (this manifest,
+// its release notes, keyless-routes.json). Ephemeral: no cookies, no URL cache,
+// fixed User-Agent. Both 15-minute checks reuse its connection instead of each
+// fetch building and tearing down a session of its own.
+NSURLSession *ApolloUpdateSharedSession(void);
+
 __END_DECLS
 
 NS_ASSUME_NONNULL_END

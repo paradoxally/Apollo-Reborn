@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.7.0] - 2026-12-13
+
+### Performance
+
+Apollo Reborn now does about half as much of its own work while a feed or comment thread scrolls: its share of the main thread's busy time is down from **10.1% to 5.2%**, measured in the simulator with all of the changes below together.
+
+- Improve **scrolling** — feed posts no longer redraw the comment count each time they scroll back on screen, each **flair** is measured once instead of on every layout pass, **link previews** no longer walk every post and comment as it loads, and the **subreddit list**'s index checks no longer run on feeds and comment threads (#107, #108, #109, #110: @paradoxally)
+- Keep **iPhone Duo** code off other iPhones, which skips more than **140,000 checks per feed scroll** (#111, #114, #115: @paradoxally)
+- Make **Recently Read** watch only its own list of read posts instead of every list of that kind in the app, removing about **195,000 checks per feed scroll** (#115: @paradoxally)
+- Improve **launch** — the tweak patches only Apollo's own code at startup instead of searching about **2,000 system libraries** first, taking about **35 ms** off its launch work (#113: @paradoxally)
+- Use less memory and do less in the background — saving the **subreddit icon** list skips re-encoding up to 5,000 icons when nothing changed (**32 ms to 1.4 ms** per save), update checks reuse one connection to GitHub, and **Gallery View** keeps **13% less** post data (#114: @paradoxally)
+
+### Features
+
+- Get ready for **4.8.0**, which ships as two Liquid Glass IPAs instead of six: this version records whether it runs a classic or a Liquid Glass IPA, so an install on the classic IPA keeps Apollo's classic look after updating. Open 4.7.0 at least once before updating to 4.8.0 (#112: @paradoxally)
+
 ## [v4.6.3] - 2026-12-11
 
 ### Fixes
@@ -1900,6 +1916,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.7.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.3...v1.15.11_4.7.0
 [v4.6.3]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.2...v1.15.11_4.6.3
 [v4.6.2]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.1...v1.15.11_4.6.2
 [v4.6.1]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.0...v1.15.11_4.6.1

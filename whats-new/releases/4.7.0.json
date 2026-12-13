@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "version": "4.7.0",
+  "headline": "What's New in Apollo Reborn",
+  "items": [
+    { "icon": "speedometer", "title": "Smoother Scrolling", "subtitle": "Apollo Reborn does about half as much of its own work while feeds and threads scroll." },
+    { "icon": "bolt.fill", "title": "Quicker Launch", "subtitle": "Apollo Reborn starts up without searching every system library first." },
+    { "icon": "leaf.fill", "title": "Lighter in the Background", "subtitle": "iPhone Duo code stays off other iPhones, and saves and update checks do less." },
+    { "icon": "arrow.triangle.2.circlepath", "title": "Ready for 4.8.0", "subtitle": "Open this version once so the next update keeps the look you use now." }
+  ]
+}

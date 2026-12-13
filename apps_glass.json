@@ -17,7 +17,7 @@
         "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/avatar-comments.jpg",
         "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/translation.jpg"
       ],
-      "localizedDescription": "Apollo-Reborn is the community-maintained Apollo sideload build powered by the Apollo-Reborn tweak.\n\nIt restores custom API support, media fixes, uploads, inline media, translation, saved categories, Home Screen and Lock Screen widgets, Liquid Glass support on iOS 26+, and the rest of the project’s ongoing fixes and enhancements.\n\nThese sources are intended for AltStore Classic, SideStore, and Feather. Apollo-Reborn is not compatible with AltStore PAL.\n\nChoose the source variant that matches how you sideload:\n\n• Standard: full app bundle with Apollo’s working extensions plus Apollo-Reborn widgets\n• No Extensions: strips app extensions, including widgets, to reduce App ID usage on free Apple IDs\n• GLASS: adds the Liquid Glass iOS 26 patch and bundled Liquid Glass icon catalog\n• No Extensions + GLASS: combines both options\n\nThe extension-bearing builds (Standard and GLASS) register about 7 App IDs, one per bundled app extension. A free Apple ID can register 10 App IDs per 7 days, so a clean single install fits, but it is easy to exceed if you install under more than one bundle ID, reinstall within the same week, or sideload other extension-bearing apps. If an install fails with an App ID error, use a No Extensions build (1 App ID) or wait for older App IDs to expire. A paid Apple Developer account has a much higher cap.\n\nThis project is not affiliated with Apollo or Christian Selig.",
+      "localizedDescription": "Apollo-Reborn is the community-maintained Apollo sideload build powered by the Apollo-Reborn tweak.\n\nIt restores custom API support, media fixes, uploads, inline media, translation, saved categories, Home Screen and Lock Screen widgets, Liquid Glass support on iOS 26+, and the rest of the project’s ongoing fixes and enhancements.\n\nThese sources are intended for AltStore Classic, SideStore, and Feather. Apollo-Reborn is not compatible with AltStore PAL.\n\nApollo-Reborn comes in two builds:\n\n• Apollo Reborn: the full app bundle with Apollo’s working extensions plus Apollo-Reborn widgets\n• Apollo Reborn No Extensions: strips app extensions, including widgets, to reduce App ID usage on free Apple IDs\n\nBoth install on the same iOS versions and include the alternate icon catalog. Liquid Glass only turns on with iOS 26 or later. On iOS 26 and 27 you can switch back to the classic look in Settings → Apollo Reborn → Interface → Appearance. The older Standard, No Extensions and GLASS Icons sources now install the matching build.\n\nThe extension-bearing build (Apollo Reborn) registers about 7 App IDs, one per bundled app extension. A free Apple ID can register 10 App IDs per 7 days, so a clean single install fits, but it is easy to exceed if you install under more than one bundle ID, reinstall within the same week, or sideload other extension-bearing apps. If an install fails with an App ID error, use Apollo Reborn No Extensions (1 App ID) or wait for older App IDs to expire. A paid Apple Developer account has a much higher cap.\n\nThis project is not affiliated with Apollo or Christian Selig.",
       "appPermissions": {
         "entitlements": [
           "com.apple.security.application-groups",
@@ -38,9 +38,18 @@
           "NSFaceIDUsageDescription": "Unlock Apollo when re-opening in order to prevent unauthorized access."
         }
       },
-      "name": "Apollo for Reddit - GLASS",
-      "subtitle": "Apollo-Reborn build with Liquid Glass patch",
+      "name": "Apollo Reborn",
+      "subtitle": "Widgets and app extensions",
       "versions": [
+        {
+          "version": "4.7.0",
+          "buildVersion": "300",
+          "marketingVersion": "4.7.0",
+          "date": "2026-12-13T14:27:31Z",
+          "localizedDescription": "Important\n- This is the last update with six different downloads. Starting with the next release there will be just two: Apollo Reborn and Apollo Reborn No Extensions. Both come with Liquid Glass, and if you prefer the classic look, you can switch to it any time in Settings > Apollo Reborn > Interface > Appearance.\n- Updating to 4.7.0 is strongly recommended. Open it at least once before moving on: if you use a classic download today, that's how the classic look carries over. If you skip it, the next release opens with Liquid Glass on (iOS 26 and later), and you'll need to switch it off yourself.\n\nPerformance\n\nApollo Reborn now does less of its own work while a feed or comment thread scrolls and while it launches. In our simulator tests, with all of the changes below together, its share of the main thread's busy time while scrolling fell from 10.1% to 5.2%. Those tests had Subreddit List Enhancements off; with it on, as it is by default, the drop is smaller.\n- Improve scrolling — feed posts no longer redraw the comment count each time they scroll back on screen, each flair is measured once instead of on every layout pass, link previews no longer walk every post and comment as it loads, and the subreddit list's index checks no longer run on feeds and comment threads (#107, #108, #109, #110: @paradoxally)\n- Keep iPhone Duo code off other iPhones: its tab bar lookups, cell hooks and account sheet hooks no longer run on every scroll (#111, #114, #115: @paradoxally)\n- Make Recently Read watch only its own list of read posts instead of every list of that kind in the app, removing about 195,000 checks per feed scroll in our tests (#115: @paradoxally)\n- Improve launch — the tweak patches only Apollo's own code at startup instead of searching about 2,000 system libraries first, taking about 35 ms off its launch work in our tests (#113: @paradoxally)\n- Use less memory and do less in the background — saving the subreddit icon list skips re-encoding up to 5,000 icons when nothing changed (32 ms to 1.4 ms per save), update checks reuse one connection to GitHub, and Gallery View keeps 13% less post data (#114: @paradoxally)\n\nFeatures\n- Record whether this install runs a classic or a Liquid Glass IPA, so the next release can keep classic installs on the classic look (#112: @paradoxally)",
+          "downloadURL": "https://github.com/paradoxally/Apollo-Reborn/releases/download/v1.15.11_4.7.0/Apollo-Reborn-4.7.0-GLASS.ipa",
+          "size": 135130200
+        },
         {
           "version": "4.6.3",
           "buildVersion": "300",
@@ -213,26 +222,17 @@
           "size": 128214803
         }
       ],
-      "version": "4.6.3",
-      "marketingVersion": "4.6.3",
-      "versionDate": "2026-12-12T14:39:05Z",
-      "versionDescription": "Liquid Glass build.\n\nFixes\n- Give a video or GIF held in the feed the same menu you get when you hold it inside the post: Copy Link, Save Video and Share, or Copy GIF, Save GIF and Share for a GIF, instead of Apollo's older four-item menu. Copy Link and Share now give the post's v.redd.it link instead of the silent playback file, and a GIF another site has since removed is copied, shared and saved from Reddit's own copy (#1879 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)\n- Open Gallery View's menu again when you hold a picture right after closing its menu, instead of ignoring every hold for the next 1-2 seconds on iPhone with Liquid Glass (#1879 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1879): @IllIIllIllIllII)\n- Fix the iPad tabs with Liquid Glass: Profile Picture Tab Icon shows your avatar instead of the account name, Icon-Only Tab Bar is offered, the top tabs slide away and come back with the header under Hide Header on Scroll, and the selected top tab takes your theme's accent instead of system blue. The bottom tabs are now the same bar iPhone uses, so Hide Style (Fade, Down and Minimize on iPad), badges and Swipe Tab Bar to Navigate work as they do on iPhone (#1870 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1870): @IllIIllIllIllII)\n- Line up Community Highlights with the post column on the unfolded iPhone Duo with Focused on, instead of spanning the whole feed; it follows the Original/Focused toggle, rotation and folding (#1876 (https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1876): @IllIIllIllIllII)",
-      "downloadURL": "https://github.com/paradoxally/Apollo-Reborn/releases/download/v1.15.11_4.6.3/Apollo-Reborn-4.6.3-GLASS.ipa",
-      "size": 135122948
+      "version": "4.7.0",
+      "marketingVersion": "4.7.0",
+      "versionDate": "2026-12-13T14:27:31Z",
+      "versionDescription": "Important\n- This is the last update with six different downloads. Starting with the next release there will be just two: Apollo Reborn and Apollo Reborn No Extensions. Both come with Liquid Glass, and if you prefer the classic look, you can switch to it any time in Settings > Apollo Reborn > Interface > Appearance.\n- Updating to 4.7.0 is strongly recommended. Open it at least once before moving on: if you use a classic download today, that's how the classic look carries over. If you skip it, the next release opens with Liquid Glass on (iOS 26 and later), and you'll need to switch it off yourself.\n\nPerformance\n\nApollo Reborn now does less of its own work while a feed or comment thread scrolls and while it launches. In our simulator tests, with all of the changes below together, its share of the main thread's busy time while scrolling fell from 10.1% to 5.2%. Those tests had Subreddit List Enhancements off; with it on, as it is by default, the drop is smaller.\n- Improve scrolling — feed posts no longer redraw the comment count each time they scroll back on screen, each flair is measured once instead of on every layout pass, link previews no longer walk every post and comment as it loads, and the subreddit list's index checks no longer run on feeds and comment threads (#107, #108, #109, #110: @paradoxally)\n- Keep iPhone Duo code off other iPhones: its tab bar lookups, cell hooks and account sheet hooks no longer run on every scroll (#111, #114, #115: @paradoxally)\n- Make Recently Read watch only its own list of read posts instead of every list of that kind in the app, removing about 195,000 checks per feed scroll in our tests (#115: @paradoxally)\n- Improve launch — the tweak patches only Apollo's own code at startup instead of searching about 2,000 system libraries first, taking about 35 ms off its launch work in our tests (#113: @paradoxally)\n- Use less memory and do less in the background — saving the subreddit icon list skips re-encoding up to 5,000 icons when nothing changed (32 ms to 1.4 ms per save), update checks reuse one connection to GitHub, and Gallery View keeps 13% less post data (#114: @paradoxally)\n\nFeatures\n- Record whether this install runs a classic or a Liquid Glass IPA, so the next release can keep classic installs on the classic look (#112: @paradoxally)",
+      "downloadURL": "https://github.com/paradoxally/Apollo-Reborn/releases/download/v1.15.11_4.7.0/Apollo-Reborn-4.7.0-GLASS.ipa",
+      "size": 135130200
     }
   ],
   "news": [
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.17.0 (GLASS)",
-      "identifier": "v1.15.11_3.17.0",
-      "caption": "Apollo-Reborn update available",
-      "date": "2026-09-15T07:53:32Z",
-      "tintColor": "#F0542D",
-      "imageURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/lg-icons.jpg",
-      "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.17.0"
-    },
-    {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.18.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.18.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.18.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-16T03:48:56Z",
@@ -241,7 +241,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.18.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.18.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.18.1 (Apollo Reborn)",
       "identifier": "v1.15.11_3.18.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-16T07:37:17Z",
@@ -250,7 +250,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.18.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.18.2 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.18.2 (Apollo Reborn)",
       "identifier": "v1.15.11_3.18.2",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-21T00:07:02Z",
@@ -259,7 +259,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.18.2"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.19.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.19.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.19.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-23T03:00:14Z",
@@ -268,7 +268,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.19.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.20.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.20.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.20.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-25T02:59:05Z",
@@ -277,7 +277,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.20.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.20.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.20.1 (Apollo Reborn)",
       "identifier": "v1.15.11_3.20.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-26T15:18:23Z",
@@ -286,7 +286,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.20.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.20.2 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.20.2 (Apollo Reborn)",
       "identifier": "v1.15.11_3.20.2",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-28T23:55:56Z",
@@ -295,7 +295,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.20.2"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.21.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.21.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.21.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-09-29T15:47:03Z",
@@ -304,7 +304,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.21.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.22.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.22.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.22.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-01T01:34:44Z",
@@ -313,7 +313,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.22.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.22.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.22.1 (Apollo Reborn)",
       "identifier": "v1.15.11_3.22.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-03T00:38:02Z",
@@ -322,7 +322,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.22.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.22.2 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.22.2 (Apollo Reborn)",
       "identifier": "v1.15.11_3.22.2",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-05T04:27:40Z",
@@ -331,7 +331,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.22.2"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.23.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.23.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.23.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-10T01:58:21Z",
@@ -340,7 +340,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.23.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.23.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.23.1 (Apollo Reborn)",
       "identifier": "v1.15.11_3.23.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-10T19:49:49Z",
@@ -349,7 +349,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.23.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.24.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.24.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.24.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-15T12:49:08Z",
@@ -358,7 +358,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.24.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.24.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.24.1 (Apollo Reborn)",
       "identifier": "v1.15.11_3.24.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-18T03:03:49Z",
@@ -367,7 +367,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.24.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.25.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.25.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.25.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-20T14:32:56Z",
@@ -376,7 +376,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.25.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v3.26.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v3.26.0 (Apollo Reborn)",
       "identifier": "v1.15.11_3.26.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-25T00:44:12Z",
@@ -385,7 +385,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_3.26.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.0.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.0.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.0.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-25T22:18:28Z",
@@ -394,7 +394,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.0.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.0.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.0.1 (Apollo Reborn)",
       "identifier": "v1.15.11_4.0.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-10-30T02:26:05Z",
@@ -403,7 +403,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.0.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.1.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.1.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.1.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-11-01T22:37:09Z",
@@ -412,7 +412,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.1.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.2.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.2.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.2.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-11-10T13:32:18Z",
@@ -421,7 +421,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.2.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.3.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.3.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.3.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-11-13T20:32:59Z",
@@ -430,7 +430,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.3.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.3.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.3.1 (Apollo Reborn)",
       "identifier": "v1.15.11_4.3.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-11-15T15:07:46Z",
@@ -439,7 +439,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.3.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.4.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.4.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.4.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-11-21T02:12:20Z",
@@ -448,7 +448,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.4.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.5.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.5.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.5.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-11-25T21:29:15Z",
@@ -457,7 +457,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.5.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.0 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.0 (Apollo Reborn)",
       "identifier": "v1.15.11_4.6.0",
       "caption": "Apollo-Reborn update available",
       "date": "2026-12-03T10:54:23Z",
@@ -466,7 +466,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.6.0"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.1 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.1 (Apollo Reborn)",
       "identifier": "v1.15.11_4.6.1",
       "caption": "Apollo-Reborn update available",
       "date": "2026-12-06T14:45:51Z",
@@ -475,7 +475,7 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.6.1"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.2 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.2 (Apollo Reborn)",
       "identifier": "v1.15.11_4.6.2",
       "caption": "Apollo-Reborn update available",
       "date": "2026-12-08T23:59:24Z",
@@ -484,13 +484,22 @@
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.6.2"
     },
     {
-      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.3 (GLASS)",
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.6.3 (Apollo Reborn)",
       "identifier": "v1.15.11_4.6.3",
       "caption": "Apollo-Reborn update available",
       "date": "2026-12-12T14:39:05Z",
       "tintColor": "#F0542D",
       "imageURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/lg-icons.jpg",
       "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.6.3"
+    },
+    {
+      "title": "Apollo v1.15.11 / Apollo-Reborn v4.7.0 (Apollo Reborn)",
+      "identifier": "v1.15.11_4.7.0",
+      "caption": "Apollo-Reborn update available",
+      "date": "2026-12-13T14:27:31Z",
+      "tintColor": "#F0542D",
+      "imageURL": "https://raw.githubusercontent.com/paradoxally/Apollo-Reborn/main/img/lg-icons.jpg",
+      "url": "https://github.com/paradoxally/Apollo-Reborn/releases/tag/v1.15.11_4.7.0"
     }
   ],
   "iconURL": "https://apolloreborn.app/assets/icon.png",
@@ -498,9 +507,9 @@
   "website": "https://apolloreborn.app",
   "tintColor": "#F0542D",
   "identifier": "app.apolloreborn.nightly.glass",
-  "name": "Apollo-Reborn - GLASS",
-  "subtitle": "Apollo-Reborn source with Liquid Glass patch",
-  "description": "GLASS Apollo-Reborn source for AltStore Classic, SideStore, and Feather. Includes Apollo-Reborn widgets, the Liquid Glass iOS 26 patch, and bundled Liquid Glass alternate icons. Registers about 7 App IDs, one per bundled extension; on a free Apple ID (limited to 10 App IDs per 7 days) a clean install fits but leaves little headroom, so use the No Extensions + GLASS source if you hit the App ID limit. Not compatible with AltStore PAL.",
+  "name": "Apollo Reborn",
+  "subtitle": "Widgets and app extensions",
+  "description": "Apollo Reborn for AltStore Classic, SideStore, and Feather. Includes Apollo’s working bundled app extensions, the Apollo-Reborn widget extension, and the alternate icon catalog. Liquid Glass only turns on with iOS 26 or later. On iOS 26 and 27 you can switch back to the classic look in Settings → Apollo Reborn → Interface → Appearance. Registers about 7 App IDs, one per bundled extension; on a free Apple ID (limited to 10 App IDs per 7 days) a clean install fits but leaves little headroom, so use Apollo Reborn No Extensions if you hit the App ID limit. Not compatible with AltStore PAL.",
   "featuredApps": [
     "com.christianselig.Apollo"
   ]

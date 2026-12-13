@@ -8,8 +8,8 @@ All notable changes to this project will be documented in this file.
 
 ### Important
 
-- **This is the last update with six different downloads.** Starting with 4.8.0 there will be just two: **Apollo Reborn** and **Apollo Reborn No Extensions**. Both come with Liquid Glass, and if you prefer the classic look, you can switch to it any time in **Settings > Apollo Reborn > Interface > Appearance**.
-- **Please update to 4.7.0 and open it at least once before updating to 4.8.0.** If you use a classic download today, this update lets 4.8.0 know, so you keep the classic look after updating. If you skip it, 4.8.0 opens with Liquid Glass on (iOS 26 and later), and you'll need to switch it off yourself.
+- **This is the last update with six different downloads.** Starting with the next release there will be just two: **Apollo Reborn** and **Apollo Reborn No Extensions**. Both come with Liquid Glass, and if you prefer the classic look, you can switch to it any time in **Settings > Apollo Reborn > Interface > Appearance**.
+- **Please update to 4.7.0 and open it at least once before updating to the next release.** If you use a classic download today, this update lets the next release know, so you keep the classic look after updating. If you skip it, the next release opens with Liquid Glass on (iOS 26 and later), and you'll need to switch it off yourself.
 
 ### Performance
 
@@ -23,7 +23,7 @@ Apollo Reborn now does less of its own work while a feed or comment thread scrol
 
 ### Features
 
-- Record whether this install runs a classic or a Liquid Glass IPA, so **4.8.0** can keep classic installs on the classic look (#112: @paradoxally)
+- Record whether this install runs a classic or a Liquid Glass IPA, so the next release can keep classic installs on the classic look (#112: @paradoxally)
 
 ## [v4.6.3] - 2026-12-11
 

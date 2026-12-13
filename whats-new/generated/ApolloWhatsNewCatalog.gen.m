@@ -204,7 +204,7 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.7.0", "speedometer", "Smoother Scrolling", "Apollo Reborn does less of its own work while feeds and threads scroll." },
     { "4.7.0", "bolt.fill", "Quicker Launch", "Apollo Reborn starts up without searching every system library first." },
     { "4.7.0", "leaf.fill", "Lighter in the Background", "iPhone Duo code stays off other iPhones, and saves and update checks do less." },
-    { "4.7.0", "arrow.triangle.2.circlepath", "Ready for 4.8.0", "The last update with six downloads. Open it once so 4.8.0 keeps your look." },
+    { "4.7.0", "arrow.triangle.2.circlepath", "Ready for the Next Update", "The last update with six downloads. Open it once so the next update keeps your look." },
 };
 
 static NSString *S(const char *value) { return [NSString stringWithUTF8String:value]; }

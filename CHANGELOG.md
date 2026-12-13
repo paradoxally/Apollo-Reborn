@@ -8,8 +8,8 @@ All notable changes to this project will be documented in this file.
 
 ### Important
 
-- **4.7.0 is the last release with six IPAs.** From **4.8.0**, Apollo Reborn ships as two IPAs, **Apollo Reborn** and **Apollo Reborn No Extensions**, both built with Liquid Glass. The classic look becomes a switch in **Settings > Apollo Reborn > Interface > Appearance** instead of a separate IPA.
-- **Updating to 4.7.0 is strongly recommended**, above all on a classic IPA. This version records which IPA it runs, so 4.8.0 can turn Liquid Glass off for classic installs and keep the look they use now. Open 4.7.0 at least once before updating to 4.8.0; on iOS 26 and later, an install that skips it opens 4.8.0 with Liquid Glass on.
+- **This is the last update with six different downloads.** Starting with 4.8.0 there will be just two: **Apollo Reborn** and **Apollo Reborn No Extensions**. Both come with Liquid Glass, and if you prefer the classic look, you can switch to it any time in **Settings > Apollo Reborn > Interface > Appearance**.
+- **Please update to 4.7.0 and open it at least once before updating to 4.8.0.** If you use a classic download today, this update lets 4.8.0 know, so you keep the classic look after updating. If you skip it, 4.8.0 opens with Liquid Glass on (iOS 26 and later), and you'll need to switch it off yourself.
 
 ### Performance
 

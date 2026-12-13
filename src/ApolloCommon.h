@@ -473,9 +473,9 @@ NSString *ApolloDebugPoisonAccountAccessibility(void);
 void ApolloMarkTweakUITextNode(id node);
 BOOL ApolloTextNodeIsTweakUI(id node);
 
-// fishhook consolidation. Every rebind_symbols() call walks all ~2k images
-// loaded on iOS 26, so the modules below hand their bindings to the single call
-// in Tweak.xm's %ctor instead of each rebinding from its own constructor. The
+// fishhook consolidation. The modules below hand their bindings to the single
+// rebind_symbols_filtered() call in Tweak.xm's %ctor (app-bundle images and this
+// dylib only) instead of each rebinding from its own constructor. The
 // direction has to be a pull: constructors run in link order and Tweak.xm links
 // first, so a registry those modules pushed into would always be flushed before
 // they filled it. Each function writes its bindings at `out` and returns how

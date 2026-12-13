@@ -244,6 +244,29 @@ static void CheckTrackerSaveMerge(void) {
     [defaults setObject:saved forKey:@"SubredditIconData"];
     id value = ApolloNativeSubredditIconValueForSave(defaults, incoming, @"SubredditIconData");
     Check(value != incoming && TrackerEntries(value).count == 5, @"a save over stored icons gets the merged data");
+
+    // Each backgrounding saves again, usually unchanged; the remembered merge
+    // must give the same result and follow anything that changed since.
+    [defaults setObject:value forKey:@"SubredditIconData"];
+    id again = ApolloNativeSubredditIconValueForSave(defaults, incoming, @"SubredditIconData");
+    Check([again isEqual:value], @"an unchanged save writes the same merged data again");
+    NSURL *later = [NSURL URLWithString:@"https://b.thumbs.redditmedia.com/later.png"];
+    NSData *grown = TrackerBlob(@[@[@"pics", newPics, @"24a0ed"], @[@"newsub", nullURL], @[@"latersub", later]]);
+    id grownValue = ApolloNativeSubredditIconValueForSave(defaults, grown, @"SubredditIconData");
+    Check([TrackerEntries(grownValue) isEqual:(@[
+              @[@"apolloreborn", apollo, @"8400ff"],
+              @[@"u_someone", avatar],
+              @[@"noicon", nullURL],
+              @[@"pics", newPics, @"24a0ed"],
+              @[@"newsub", nullURL],
+              @[@"latersub", later],
+          ])],
+          @"a save with a new icon merges with the stored icons it last wrote");
+    NSData *replaced = TrackerBlob(@[@[@"apolloreborn", apollo, @"8400ff"]]);
+    [defaults setObject:replaced forKey:@"SubredditIconData"];
+    id afterReplace = ApolloNativeSubredditIconValueForSave(defaults, grown, @"SubredditIconData");
+    Check(TrackerEntries(afterReplace).count == 4 && [TrackerEntries(afterReplace)[0][0] isEqual:@"apolloreborn"],
+          @"stored icons written by someone else are read again, not taken from the last merge");
     Check(ApolloNativeSubredditIconValueForSave(defaults, incoming, @"OtherKey") == incoming &&
           ApolloNativeSubredditIconValueForSave(defaults, @[@"array"], @"SubredditIconData") != nil &&
           [ApolloNativeSubredditIconValueForSave(defaults, @[@"array"], @"SubredditIconData") isEqual:@[@"array"]] &&

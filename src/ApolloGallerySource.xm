@@ -62,22 +62,87 @@ static BOOL ApolloGallerySavedSourceMatchesCurrentAccount(UIViewController *owne
         identity[1] == (ApolloActiveAccountClient() ?: NSNull.null);
 }
 
+static NSString *const kApolloGallerySourcePostKeys[] = {
+    @"title", @"author", @"subreddit", @"permalink", @"name", @"over_18", @"spoiler",
+    @"is_gallery", @"gallery_data", @"media_metadata", @"url", @"url_overridden_by_dest",
+    @"post_hint", @"thumbnail",
+};
+static NSString *const kApolloGallerySourceVideoKeys[] = {@"hls_url", @"fallback_url", @"duration", @"is_gif"};
+static NSString *const kApolloGallerySourceOEmbedKeys[] = {@"thumbnail_url", @"thumbnail_width", @"thumbnail_height"};
+static NSString *const kApolloGallerySourceImageKeys[] = {@"source", @"resolutions"};
+
+#define ApolloGallerySourceKeyCount(keys) (sizeof(keys) / sizeof((keys)[0]))
+
+static NSDictionary *ApolloGallerySourcePick(id value, NSString *const *keys, size_t count) {
+    if (![value isKindOfClass:NSDictionary.class]) return nil;
+    NSMutableDictionary *picked = nil;
+    for (size_t i = 0; i < count; i++) {
+        id field = ((NSDictionary *)value)[keys[i]];
+        if (!field || field == NSNull.null) continue;
+        if (!picked) picked = [NSMutableDictionary dictionaryWithCapacity:count];
+        picked[keys[i]] = field;
+    }
+    return [picked copy];
+}
+
+// Only the fields ApolloGalleryFeed's parser reads. The raw preview carries
+// every image's resolutions plus blurred NSFW/obfuscated variants, and media
+// carries embed HTML; none of it is used, and it would otherwise stay pinned
+// to the RDKLink for as long as Apollo keeps the post.
+static NSDictionary *ApolloGallerySourceCompactPreview(id preview) {
+    if (![preview isKindOfClass:NSDictionary.class]) return nil;
+    NSMutableDictionary *compact = [NSMutableDictionary dictionary];
+    id images = ((NSDictionary *)preview)[@"images"];
+    id first = [images isKindOfClass:NSArray.class] ? [images firstObject] : nil;
+    NSMutableDictionary *image = [ApolloGallerySourcePick(first, kApolloGallerySourceImageKeys,
+        ApolloGallerySourceKeyCount(kApolloGallerySourceImageKeys)) mutableCopy];
+    id variants = [first isKindOfClass:NSDictionary.class] ? first[@"variants"] : nil;
+    if ([variants isKindOfClass:NSDictionary.class]) {
+        NSMutableDictionary *kept = [NSMutableDictionary dictionary];
+        NSDictionary *gif = ApolloGallerySourcePick(variants[@"gif"], kApolloGallerySourceImageKeys, 1);
+        NSDictionary *mp4 = ApolloGallerySourcePick(variants[@"mp4"], kApolloGallerySourceImageKeys,
+            ApolloGallerySourceKeyCount(kApolloGallerySourceImageKeys));
+        if (gif) kept[@"gif"] = gif;
+        if (mp4) kept[@"mp4"] = mp4;
+        if (kept.count) {
+            if (!image) image = [NSMutableDictionary dictionary];
+            image[@"variants"] = kept;
+        }
+    }
+    if (image) compact[@"images"] = @[image];
+    NSDictionary *video = ApolloGallerySourcePick(((NSDictionary *)preview)[@"reddit_video_preview"],
+        kApolloGallerySourceVideoKeys, ApolloGallerySourceKeyCount(kApolloGallerySourceVideoKeys));
+    if (video) compact[@"reddit_video_preview"] = video;
+    return compact.count ? [compact copy] : nil;
+}
+
+static NSDictionary *ApolloGallerySourceCompactMedia(id media) {
+    if (![media isKindOfClass:NSDictionary.class]) return nil;
+    NSMutableDictionary *compact = [NSMutableDictionary dictionary];
+    NSDictionary *video = ApolloGallerySourcePick(((NSDictionary *)media)[@"reddit_video"],
+        kApolloGallerySourceVideoKeys, ApolloGallerySourceKeyCount(kApolloGallerySourceVideoKeys));
+    NSDictionary *oembed = ApolloGallerySourcePick(((NSDictionary *)media)[@"oembed"],
+        kApolloGallerySourceOEmbedKeys, ApolloGallerySourceKeyCount(kApolloGallerySourceOEmbedKeys));
+    if (video) compact[@"reddit_video"] = video;
+    if (oembed) compact[@"oembed"] = oembed;
+    return compact.count ? [compact copy] : nil;
+}
+
 static NSDictionary *ApolloGallerySourceCompactPost(NSDictionary *json, BOOL includeParent) {
     if (![json isKindOfClass:NSDictionary.class]) return nil;
     // Some builder paths wrap a thing in {kind, data}, others pass data alone.
     if ([json[@"data"] isKindOfClass:NSDictionary.class] && json[@"kind"]) json = json[@"data"];
 
-    NSMutableDictionary *post = [NSMutableDictionary dictionary];
     // No self text, flair, awards, comments, account state, or unrelated
-    // listing metadata is retained. Nested media dictionaries come from
-    // NSJSONSerialization's immutable result and can be shared with the model.
-    for (NSString *key in @[@"title", @"author", @"subreddit", @"permalink", @"name",
-                            @"over_18", @"spoiler", @"is_gallery", @"gallery_data", @"media_metadata",
-                            @"url", @"url_overridden_by_dest", @"post_hint", @"thumbnail",
-                            @"preview", @"media", @"secure_media"]) {
-        id value = json[key];
-        if (value && value != NSNull.null) post[key] = value;
-    }
+    // listing metadata is retained.
+    NSMutableDictionary *post = [ApolloGallerySourcePick(json, kApolloGallerySourcePostKeys,
+        ApolloGallerySourceKeyCount(kApolloGallerySourcePostKeys)) mutableCopy] ?: [NSMutableDictionary dictionary];
+    NSDictionary *preview = ApolloGallerySourceCompactPreview(json[@"preview"]);
+    NSDictionary *media = ApolloGallerySourceCompactMedia(json[@"media"]);
+    NSDictionary *secureMedia = ApolloGallerySourceCompactMedia(json[@"secure_media"]);
+    if (preview) post[@"preview"] = preview;
+    if (media) post[@"media"] = media;
+    if (secureMedia) post[@"secure_media"] = secureMedia;
     if (includeParent) {
         id parents = json[@"crosspost_parent_list"];
         NSDictionary *parent = [parents isKindOfClass:NSArray.class] && [parents count] > 0
@@ -372,27 +437,14 @@ BOOL ApolloGallerySeedFeedFromSource(ApolloGalleryFeed *feed, UIViewController *
 
 #pragma mark - Preserve parser input while Apollo builds source posts
 
+// Apollo's Mantle is 1.x: +modelsOfClass:fromJSONArray: calls this method once
+// per element, and the 2.x instance method -modelFromJSONDictionary: does not
+// exist, so this one hook sees every post exactly once.
+
 %group ApolloGallerySourceCapture
 %hook MTLJSONAdapter
 
 + (id)modelOfClass:(Class)modelClass fromJSONDictionary:(NSDictionary *)json error:(NSError **)error {
-    id model = %orig;
-    ApolloGallerySourceRememberPost(model, json);
-    return model;
-}
-
-+ (id)modelsOfClass:(Class)modelClass fromJSONArray:(NSArray *)json error:(NSError **)error {
-    id models = %orig;
-    if ([models isKindOfClass:NSArray.class] && [json isKindOfClass:NSArray.class] &&
-        [models count] == [json count]) {
-        for (NSUInteger index = 0; index < [models count]; index++) {
-            ApolloGallerySourceRememberPost(models[index], json[index]);
-        }
-    }
-    return models;
-}
-
-- (id)modelFromJSONDictionary:(NSDictionary *)json error:(NSError **)error {
     id model = %orig;
     ApolloGallerySourceRememberPost(model, json);
     return model;

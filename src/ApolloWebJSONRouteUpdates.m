@@ -5,6 +5,7 @@
 #import "UserDefaultConstants.h"
 #import "ApolloWebSessionStore.h"
 #import "ApolloWebJSON.h"
+#import "ApolloUpdateChecker.h"
 #import <UIKit/UIKit.h>
 
 static NSString *const kApolloRouteUpdatesURL =
@@ -73,6 +74,17 @@ static void ApolloRouteUpdatesSaveCache(NSURL *url, NSData *data, NSString *etag
     [plist writeToURL:file atomically:YES];
 }
 
+// A 304 changes nothing but when the file was last confirmed. That time is the
+// file's modification date, so the unchanged plist isn't re-encoded and
+// rewritten on main every 15 minutes. If the file is gone (iOS can purge
+// Caches while the app runs), write it again from memory as before; a cache
+// folder that stays unwritable pays that full save on every 304.
+static void ApolloRouteUpdatesTouchCache(NSURL *url) {
+    BOOL touched = [[NSFileManager defaultManager] setAttributes:@{NSFileModificationDate: [NSDate date]}
+                                                    ofItemAtPath:ApolloRouteUpdatesCacheFile().path error:NULL];
+    if (!touched) ApolloRouteUpdatesSaveCache(url, sCachedData, sCachedETag, [NSDate timeIntervalSinceReferenceDate]);
+}
+
 static void ApolloRouteUpdatesRemoveCache(void) {
     [[NSFileManager defaultManager] removeItemAtURL:ApolloRouteUpdatesCacheFile() error:NULL];
     sCachedETag = nil;
@@ -96,9 +108,10 @@ static void ApolloRouteUpdatesLoadCacheIfNeeded(void) {
     if (!ApolloRouteUpdatesApply(data, @"cached")) return;
     sCachedData = [data copy];
     sLastResult = @"Using the saved copy";
-    if ([stored[@"checkedAt"] isKindOfClass:[NSNumber class]]) {
-        sLastCheckedAt = MIN([stored[@"checkedAt"] doubleValue], [NSDate timeIntervalSinceReferenceDate]);
-    }
+    NSTimeInterval checkedAt = [stored[@"checkedAt"] isKindOfClass:[NSNumber class]] ? [stored[@"checkedAt"] doubleValue] : 0;
+    NSDate *touched = [attributes[NSFileModificationDate] isKindOfClass:[NSDate class]] ? attributes[NSFileModificationDate] : nil;
+    checkedAt = MAX(checkedAt, touched.timeIntervalSinceReferenceDate);
+    if (checkedAt > 0) sLastCheckedAt = MIN(checkedAt, [NSDate timeIntervalSinceReferenceDate]);
     id etag = stored[@"etag"];
     // An ETag is one header value; never replay a corrupt one.
     if ([etag isKindOfClass:[NSString class]] && [etag rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].location == NSNotFound) {
@@ -126,18 +139,6 @@ static void ApolloRouteUpdatesObserveInactivity(void) {
     });
 }
 
-static NSURLSession *ApolloRouteUpdatesSession(void) {
-    // Ephemeral, no cookies or URL cache, and a fixed User-Agent, like the update check.
-    NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
-    config.HTTPShouldSetCookies = NO;
-    config.HTTPCookieStorage = nil;
-    config.URLCache = nil;
-    config.timeoutIntervalForRequest = 15;
-    config.timeoutIntervalForResource = 30;
-    config.HTTPAdditionalHeaders = @{ @"User-Agent": @"Apollo-Reborn" };
-    return [NSURLSession sessionWithConfiguration:config];
-}
-
 static void ApolloRouteUpdatesScheduleNext(void);
 
 static void ApolloRouteUpdatesFinish(BOOL answered) {
@@ -156,10 +157,8 @@ static void ApolloRouteUpdatesFetch(void) {
                                                            cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                                                        timeoutInterval:15];
     if (sCachedETag.length && !url.isFileURL) [request setValue:sCachedETag forHTTPHeaderField:@"If-None-Match"];
-    NSURLSession *session = ApolloRouteUpdatesSession();
-    [[session dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+    [[ApolloUpdateSharedSession() dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            [session finishTasksAndInvalidate];
             if (!ApolloRouteUpdatesActive()) { sFetching = NO; return; }
             NSInteger status = [response isKindOfClass:[NSHTTPURLResponse class]]
                 ? ((NSHTTPURLResponse *)response).statusCode : (data && !error ? 200 : 0);
@@ -171,7 +170,7 @@ static void ApolloRouteUpdatesFetch(void) {
             }
             if (status == 304) {
                 sLastResult = @"Unchanged";
-                if (sCachedData) ApolloRouteUpdatesSaveCache(url, sCachedData, sCachedETag, [NSDate timeIntervalSinceReferenceDate]);
+                if (sCachedData) ApolloRouteUpdatesTouchCache(url);
                 ApolloRouteUpdatesFinish(YES);
                 return;
             }

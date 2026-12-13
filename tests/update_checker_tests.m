@@ -245,6 +245,8 @@ static NSString *const UDKeyLastSeenWhatsNewVersion = @"LastSeenWhatsNewVersion"
 #define TWEAK_VERSION "3.9.0"
 #define APOLLO_SIM_BUILD 0
 #define NSURLSession FixtureSession
+// The header declares the shared session with the real NSURLSession type.
+#define ApolloUpdateSharedSession ApolloUpdateFixtureSharedSession
 #define NSTimer FixtureTimer
 #define NSRunLoop FixtureRunLoop
 #define dispatch_async FixtureDispatchAsync
@@ -254,6 +256,7 @@ static BOOL sSetupBlocksLaunchPrompts;
 static BOOL ApolloSetupAssistantBlocksLaunchPrompts(void) { return sSetupBlocksLaunchPrompts; }
 // INSERT_PRODUCTION_CHECKER
 #undef NSURLSession
+#undef ApolloUpdateSharedSession
 #undef NSTimer
 #undef NSRunLoop
 #undef dispatch_async

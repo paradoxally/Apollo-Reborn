@@ -40,6 +40,14 @@ void ApolloUpdateFetchReleaseNotes(ApolloUpdateInfo *info,
 // fetch building and tearing down a session of its own.
 NSURLSession *ApolloUpdateSharedSession(void);
 
+// The installed build's own release notes, for What's New. Reads the manifest for the changelog
+// source, then that version's entry. `completion` runs on the main queue: `failed` when either
+// fetch failed, else `notes` is nil only if none were published. `releaseURL` is the GitHub page
+// to offer instead (this release's when the manifest names it, else the releases list).
+void ApolloUpdateFetchInstalledReleaseNotes(void (^completion)(ApolloUpdateReleaseNotes *_Nullable notes,
+                                                               BOOL failed,
+                                                               NSURL *_Nullable releaseURL));
+
 __END_DECLS
 
 NS_ASSUME_NONNULL_END

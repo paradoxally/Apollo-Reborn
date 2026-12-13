@@ -1,5 +1,6 @@
 #import "ApolloGallerySource.h"
 #import "ApolloGalleryFeed.h"
+#import "ApolloGalleryFilters.h"
 #import "ApolloGalleryImageLoader.h"
 #import "ApolloGalleryGridGeometry.h"
 #import "ApolloAccountCredentials.h"
@@ -65,7 +66,7 @@ static BOOL ApolloGallerySavedSourceMatchesCurrentAccount(UIViewController *owne
 static NSString *const kApolloGallerySourcePostKeys[] = {
     @"title", @"author", @"subreddit", @"permalink", @"name", @"over_18", @"spoiler",
     @"is_gallery", @"gallery_data", @"media_metadata", @"url", @"url_overridden_by_dest",
-    @"post_hint", @"thumbnail",
+    @"post_hint", @"thumbnail", @"link_flair_text", @"link_flair_richtext",
 };
 static NSString *const kApolloGallerySourceVideoKeys[] = {@"hls_url", @"fallback_url", @"duration", @"is_gif"};
 static NSString *const kApolloGallerySourceOEmbedKeys[] = {@"thumbnail_url", @"thumbnail_width", @"thumbnail_height"};
@@ -133,8 +134,9 @@ static NSDictionary *ApolloGallerySourceCompactPost(NSDictionary *json, BOOL inc
     // Some builder paths wrap a thing in {kind, data}, others pass data alone.
     if ([json[@"data"] isKindOfClass:NSDictionary.class] && json[@"kind"]) json = json[@"data"];
 
-    // No self text, flair, awards, comments, account state, or unrelated
-    // listing metadata is retained.
+    // No self text, awards, comments, account state, or unrelated listing
+    // metadata is retained. The flair is kept only for ApolloGalleryFilters,
+    // which tests it like the feed does.
     NSMutableDictionary *post = [ApolloGallerySourcePick(json, kApolloGallerySourcePostKeys,
         ApolloGallerySourceKeyCount(kApolloGallerySourcePostKeys)) mutableCopy] ?: [NSMutableDictionary dictionary];
     NSDictionary *preview = ApolloGallerySourceCompactPreview(json[@"preview"]);
@@ -395,6 +397,8 @@ void ApolloGalleryPrepareSource(UIViewController *sourceViewController) {
     ApolloGalleryFeed *preview = snapshot.savedFeed
         ? [[ApolloGalleryFeed alloc] initWithSavedCategory:snapshot.savedCategory]
         : [[ApolloGalleryFeed alloc] initWithHomeFeed];
+    // Warm the tiles the gallery will show, not the ones its filters drop.
+    preview.filters = [ApolloGalleryFilters filtersForSourceViewController:sourceViewController];
     BOOL seeded = snapshot.savedFeed
         ? [preview seedFromSavedListing:snapshot.listing category:snapshot.savedCategory]
         : [preview seedFromListing:snapshot.listing];

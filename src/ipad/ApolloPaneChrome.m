@@ -181,6 +181,8 @@ static UIViewController *ApolloPaneControllerForView(UIView *view) {
 }
 
 BOOL ApolloPaneUsesUnifiedChrome(UIView *view) {
+    // Scroll handlers ask on every frame; skip the responder walk off iPad panes.
+    if (!ApolloPaneLayoutActive()) return NO;
     UISplitViewController *pane = ApolloPaneSplitControllerFor(ApolloPaneControllerForView(view));
     return pane && !pane.isCollapsed;
 }

@@ -15,6 +15,7 @@
 #import <objc/message.h>
 #import <objc/runtime.h>
 #import <dlfcn.h>
+#import <os/lock.h>
 #import <QuartzCore/QuartzCore.h>
 #import "ApolloClasses.h"
 
@@ -656,9 +657,27 @@ static UINavigationController *ApolloActionsNavigation(UINavigationBar *bar) {
     return nil;
 }
 
+// navigationItem runs this on every access, for UIKit's own controllers too,
+// so each class's answer is worked out once.
+static BOOL ApolloActionsAppClass(Class cls) {
+    if (!cls) return NO;
+    static os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
+    static CFMutableDictionaryRef verdicts;
+    os_unfair_lock_lock(&lock);
+    if (!verdicts) verdicts = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, NULL, NULL);
+    const void *verdict = CFDictionaryGetValue(verdicts, (__bridge const void *)cls);
+    os_unfair_lock_unlock(&lock);
+    if (verdict) return verdict == kCFBooleanTrue;
+    BOOL app = [NSStringFromClass(cls) hasPrefix:@"Apollo."];
+    os_unfair_lock_lock(&lock);
+    CFDictionarySetValue(verdicts, (__bridge const void *)cls, app ? kCFBooleanTrue : kCFBooleanFalse);
+    os_unfair_lock_unlock(&lock);
+    return app;
+}
+
 static BOOL ApolloActionsAppController(UIViewController *controller) {
-    return [NSStringFromClass(controller.class) hasPrefix:@"Apollo."] ||
-        [NSStringFromClass(controller.navigationController.class) hasPrefix:@"Apollo."];
+    return ApolloActionsAppClass(controller.class) ||
+        ApolloActionsAppClass(controller.navigationController.class);
 }
 
 static ApolloNavigationActionsOwner *ApolloActionsOwner(UINavigationItem *item, BOOL create) {
@@ -959,9 +978,7 @@ static void ApolloActionsRestoreProfileSelection(UITableViewCell *cell) {
 }
 
 static UIColor *ApolloActionsProfileCellNativeColor(UITableViewCell *cell) {
-    SEL nodeSelector = NSSelectorFromString(@"node");
-    id node = [cell respondsToSelector:nodeSelector]
-        ? ((id (*)(id, SEL))objc_msgSend)(cell, nodeSelector) : nil;
+    id node = ApolloSendObject(cell, @selector(node));
     if ([node respondsToSelector:@selector(backgroundColor)]) {
         // The UIKit wrapper is deliberately clear beside a Duo rail. Texture's
         // current node color remains the source of truth, also after reuse or a
@@ -978,11 +995,9 @@ static void ApolloActionsClipProfileSelection(UITableViewCell *cell) {
     if (!ApolloDeviceIsDuo()) return;
     UIView *selection = cell.selectedBackgroundView;
     if (!selection) return;
-    SEL nodeSelector = NSSelectorFromString(@"node");
-    id node = [cell respondsToSelector:nodeSelector]
-        ? ((id (*)(id, SEL))objc_msgSend)(cell, nodeSelector) : nil;
-    if (!IsLiquidGlass() || !ApolloActionsHasTrailingTabRail()
-        || ![node isKindOfClass:NSClassFromString(@"Apollo.ProfileFeatureCellNode")]
+    id node = IsLiquidGlass() ? ApolloSendObject(cell, @selector(node)) : nil;
+    if (!node || !ApolloClassProfileFeatureCellNode || ![node isKindOfClass:ApolloClassProfileFeatureCellNode]
+        || !ApolloActionsHasTrailingTabRail()
         || CGRectGetWidth(cell.bounds) - CGRectGetWidth(cell.contentView.bounds) < 1.0) {
         ApolloActionsRestoreProfileSelection(cell);
         return;
@@ -2754,7 +2769,9 @@ static void ApolloActionsUpdateBarButtonAccents(void) {
 %end
 %end
 
-%group ApolloNavigationActionsHooks
+// Only a Duo's trailing rail ever clips or paints these cells, so regular
+// iPhones never install the hooks every feed and comment cell would go through.
+%group ApolloNavigationActionsDuoCellHooks
 %hook _ASTableViewCell
 - (void)setHighlighted:(BOOL)highlighted animated:(BOOL)animated {
     %orig(highlighted, animated);
@@ -2770,7 +2787,9 @@ static void ApolloActionsUpdateBarButtonAccents(void) {
     %orig;
 }
 %end
+%end
 
+%group ApolloNavigationActionsHooks
 %hook UIViewController
 - (UINavigationItem *)navigationItem {
     UINavigationItem *item = %orig;
@@ -3090,6 +3109,7 @@ static BOOL ApolloActionsIsSystemMoreItem(UIBarButtonItem *item) {
 %ctor {
     if (@available(iOS 26.0, *)) {
         %init(ApolloNavigationActionsHooks);
+        if (ApolloDeviceIsDuo()) %init(ApolloNavigationActionsDuoCellHooks);
         if (@available(iOS 27.1, *)) {
             if (IsLiquidGlass()) %init(ApolloNavigationActionsBackGlassHooks);
         }

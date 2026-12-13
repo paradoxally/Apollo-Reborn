@@ -4,6 +4,7 @@
 #import <os/lock.h>
 #import <math.h>
 #import <limits.h>
+#import <stdatomic.h>
 
 #import "ApolloCommon.h"
 #import "ApolloPostReadState.h"
@@ -95,20 +96,33 @@ static Ivar ApolloTrackerIvarNamed(const char *nameSubstr) {
 
 // Captured at allocation by ApolloSwiftSingletonCapture (the shared owner of
 // the swift_allocObject hook).
+static void ApolloRecentlyReadEnsureTrackedSet(NSUInteger attempt);
+
 static void ApolloRecentlyReadCaptureTracker(void *object) {
     sReadPostsTracker = (__bridge id)object;
+    // Captured at allocation, before the initializer assigns readPostIDs:
+    // resolve (and start watching) the set once the initializer has run.
+    dispatch_async(dispatch_get_main_queue(), ^{ ApolloRecentlyReadEnsureTrackedSet(0); });
 }
+
+// MARK: - Watching the tracker's set
+//
+// Revisits must move a post to the most-recent slot, and native unmarks must
+// refresh existing cards, so every mutation of the tracker's set has to be
+// seen. Hooking NSMutableOrderedSet itself put a hook on every ordered set in
+// the process (Texture mutates them on every thread while scrolling) to watch
+// this one. Instead the tracker's set alone is moved to a runtime subclass
+// that overrides the mutators, the way KVO observes a single object.
+static void ApolloRecentlyReadInstallTrackedSetClass(NSMutableOrderedSet *trackerSet);
 
 // Retrieve the in-memory NSMutableOrderedSet of read post IDs from the tracker
 static NSMutableOrderedSet *getTrackerReadPostIDs(void) {
-    // Cached so the hot-path NSMutableOrderedSet addObject: hook below is a
-    // pointer compare after the first resolution.
+    // Cached so the tracked set's mutators are a pointer compare.
     if (sTrackerReadPostIDsCached) return sTrackerReadPostIDsCached;
     if (sReadPostIDsLookupFailed || !sReadPostsTracker) return nil;
 
-    // Lazily find the ivar by name. Latch on failure - this runs inside the
-    // app-wide NSMutableOrderedSet addObject: hook, so a renamed ivar must
-    // not turn every add into an ivar-list scan.
+    // Lazily find the ivar by name. Latch on failure so a renamed ivar does
+    // not turn every read-state query into an ivar-list scan.
     if (!sReadPostIDsIvar) {
         sReadPostIDsIvar = ApolloTrackerIvarNamed("readPostIDs");
         if (!sReadPostIDsIvar) {
@@ -121,9 +135,19 @@ static NSMutableOrderedSet *getTrackerReadPostIDs(void) {
     id value = object_getIvar(sReadPostsTracker, sReadPostIDsIvar);
     if ([value isKindOfClass:[NSMutableOrderedSet class]]) {
         sTrackerReadPostIDsCached = (NSMutableOrderedSet *)value;
+        ApolloRecentlyReadInstallTrackedSetClass(sTrackerReadPostIDsCached);
         return sTrackerReadPostIDsCached;
     }
     return nil;
+}
+
+// Bounded: a tracker allocated off the main thread may still be initializing
+// on the first attempt.
+static void ApolloRecentlyReadEnsureTrackedSet(NSUInteger attempt) {
+    if (getTrackerReadPostIDs() || sReadPostIDsLookupFailed || attempt >= 20) return;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        ApolloRecentlyReadEnsureTrackedSet(attempt + 1);
+    });
 }
 
 // Retrieve the tracker's private concurrent dispatch queue (ivar "dispatchQueue")
@@ -964,6 +988,29 @@ void ApolloRecentlyReadPresentFromViewController(UIViewController *fromViewContr
 
 static char kRecentlyReadRowTitleKey;
 static char kRecentlyReadRowIconKey;
+
+// Recently Read row nodes alive right now. Every text and image node in the
+// app goes through the setters below, Texture's background threads included,
+// so they do nothing more than this load while no profile shows the row.
+static _Atomic(NSUInteger) sRecentlyReadRowNodesAlive;
+
+// The row nodes' association value; it goes away with its node.
+@interface ApolloRecentlyReadRowMarker : NSObject
+@end
+
+@implementation ApolloRecentlyReadRowMarker
+- (instancetype)init {
+    if ((self = [super init])) atomic_fetch_add_explicit(&sRecentlyReadRowNodesAlive, 1, memory_order_relaxed);
+    return self;
+}
+- (void)dealloc {
+    atomic_fetch_sub_explicit(&sRecentlyReadRowNodesAlive, 1, memory_order_relaxed);
+}
+@end
+
+static BOOL ApolloRecentlyReadRowNodesAlive(void) {
+    return atomic_load_explicit(&sRecentlyReadRowNodesAlive, memory_order_relaxed) != 0;
+}
 static NSString *const kRecentlyReadRowTitle = @"Recently Read";
 
 static UIViewController *ApolloRecentlyReadOwnProfileForAdapter(id adapter) {
@@ -979,7 +1026,7 @@ static UIViewController *ApolloRecentlyReadOwnProfileForAdapter(id adapter) {
 // Apollo re-applies its row title and icon (themes, text size); keep ours.
 %hook ASTextNode
 - (void)setAttributedText:(NSAttributedString *)text {
-    if (text.length && objc_getAssociatedObject(self, &kRecentlyReadRowTitleKey)) {
+    if (ApolloRecentlyReadRowNodesAlive() && text.length && objc_getAssociatedObject(self, &kRecentlyReadRowTitleKey)) {
         NSMutableAttributedString *replacement = [text mutableCopy];
         [replacement replaceCharactersInRange:NSMakeRange(0, replacement.length) withString:kRecentlyReadRowTitle];
         %orig(replacement);
@@ -991,7 +1038,7 @@ static UIViewController *ApolloRecentlyReadOwnProfileForAdapter(id adapter) {
 
 %hook ASImageNode
 - (void)setImage:(UIImage *)image {
-    if (objc_getAssociatedObject(self, &kRecentlyReadRowIconKey)) {
+    if (ApolloRecentlyReadRowNodesAlive() && objc_getAssociatedObject(self, &kRecentlyReadRowIconKey)) {
         // Fitted to the 28-point footprint of Apollo's own row artwork, as a
         // flat template so Apollo's redraws tint it like its neighbours.
         static UIImage *icon;
@@ -1064,8 +1111,8 @@ static id (^ApolloRecentlyReadProfileRowBlock(id (^originalBlock)(void), id (^se
         }
         ASTextNode *rowTitle = ApolloReadObjectIvar(row, "titleNode");
         ASImageNode *rowIcon = ApolloReadObjectIvar(row, "iconNode");
-        objc_setAssociatedObject(rowTitle, &kRecentlyReadRowTitleKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        objc_setAssociatedObject(rowIcon, &kRecentlyReadRowIconKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        objc_setAssociatedObject(rowTitle, &kRecentlyReadRowTitleKey, [ApolloRecentlyReadRowMarker new], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        objc_setAssociatedObject(rowIcon, &kRecentlyReadRowIconKey, [ApolloRecentlyReadRowMarker new], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         rowTitle.attributedText = rowTitle.attributedText;
         rowIcon.image = rowIcon.image;
         // Keyboard focus can land on this row without a tap; tell the shared
@@ -1171,62 +1218,98 @@ void ApolloRecentlyReadPresentFromViewController(UIViewController *fromViewContr
 // MARK: - Bump Recently Read on Revisit
 //
 // NSMutableOrderedSet.addObject: is a no-op for existing items - revisiting
-// a post leaves it at its original position.  Hook it so that when the
-// ReadPostsTracker's readPostIDs set already contains the post ID, we remove
-// it first, causing addObject: to re-append at the end (most-recent slot).
+// a post leaves it at its original position.  The tracked set's class (see
+// ApolloRecentlyReadInstallTrackedSetClass) removes an existing post ID first,
+// so addObject: re-appends it at the end (most-recent slot).
 // Fires for every add regardless of caller: native feed taps, our marks, and
 // (caveat) Apollo Premium's "visited" re-adds during feed cell rendering,
 // which can reorder history for Premium accounts just by scrolling - those
 // adds are indistinguishable from real marks at this level, and gating them
 // out would also break feed-tap revisit bumps.
+//
+// Native unmarks/history eviction must refresh existing cards too. Nested
+// primitive calls (removeObject: -> removeObjectAtIndex:) coalesce.
 
-%hook NSMutableOrderedSet
+static IMP sTrackedSetAddObject;
+static IMP sTrackedSetRemoveObject;
+static IMP sTrackedSetRemoveObjectAtIndex;
+static IMP sTrackedSetRemoveObjectsInRange;
+static IMP sTrackedSetRemoveAllObjects;
+static Class sTrackedSetVisibleClass;
 
-- (void)addObject:(id)object {
-    // Runs for every ordered set in the app; getTrackerReadPostIDs() caches,
-    // so after first resolution this is a pointer compare.
-    NSMutableOrderedSet *trackerSet = getTrackerReadPostIDs();
-    BOOL isTracker = trackerSet && self == trackerSet;
+// A copy made through object_getClass would share this class, so every
+// override still checks for the tracker's own set.
+static BOOL ApolloIsTrackerSet(id set) {
+    return set && set == sTrackerReadPostIDsCached;
+}
+
+static void ApolloTrackedSetAddObject(NSMutableOrderedSet *self, SEL _cmd, id object) {
+    BOOL isTracker = ApolloIsTrackerSet(self);
     if (isTracker && object && [self containsObject:object]) {
         ApolloLog(@"[RecentlyRead] Bumping existing post to most-recent: %@", object);
         [self removeObject:object];
     }
-    %orig;
+    ((void (*)(id, SEL, id))sTrackedSetAddObject)(self, _cmd, object);
     if (isTracker) ApolloSchedulePostReadStateDidChange();
 }
 
-// Native unmarks/history eviction must refresh existing cards too. Restrict
-// every notification to the captured set; these selectors otherwise run on
-// ordered collections throughout the app. Nested primitive calls coalesce.
-- (void)removeObject:(id)object {
-    NSMutableOrderedSet *trackerSet = getTrackerReadPostIDs();
-    BOOL changed = trackerSet && self == trackerSet && object && [self containsObject:object];
-    %orig;
+static void ApolloTrackedSetRemoveObject(NSMutableOrderedSet *self, SEL _cmd, id object) {
+    BOOL changed = ApolloIsTrackerSet(self) && object && [self containsObject:object];
+    ((void (*)(id, SEL, id))sTrackedSetRemoveObject)(self, _cmd, object);
     if (changed) ApolloSchedulePostReadStateDidChange();
 }
 
-- (void)removeObjectAtIndex:(NSUInteger)index {
-    NSMutableOrderedSet *trackerSet = getTrackerReadPostIDs();
-    BOOL isTracker = trackerSet && self == trackerSet;
-    %orig;
+static void ApolloTrackedSetRemoveObjectAtIndex(NSMutableOrderedSet *self, SEL _cmd, NSUInteger index) {
+    BOOL isTracker = ApolloIsTrackerSet(self);
+    ((void (*)(id, SEL, NSUInteger))sTrackedSetRemoveObjectAtIndex)(self, _cmd, index);
     if (isTracker) ApolloSchedulePostReadStateDidChange();
 }
 
-- (void)removeObjectsInRange:(NSRange)range {
-    NSMutableOrderedSet *trackerSet = getTrackerReadPostIDs();
-    BOOL changed = trackerSet && self == trackerSet && range.length > 0;
-    %orig;
+static void ApolloTrackedSetRemoveObjectsInRange(NSMutableOrderedSet *self, SEL _cmd, NSRange range) {
+    BOOL changed = ApolloIsTrackerSet(self) && range.length > 0;
+    ((void (*)(id, SEL, NSRange))sTrackedSetRemoveObjectsInRange)(self, _cmd, range);
     if (changed) ApolloSchedulePostReadStateDidChange();
 }
 
-- (void)removeAllObjects {
-    NSMutableOrderedSet *trackerSet = getTrackerReadPostIDs();
-    BOOL changed = trackerSet && self == trackerSet && self.count > 0;
-    %orig;
+static void ApolloTrackedSetRemoveAllObjects(NSMutableOrderedSet *self, SEL _cmd) {
+    BOOL changed = ApolloIsTrackerSet(self) && self.count > 0;
+    ((void (*)(id, SEL))sTrackedSetRemoveAllObjects)(self, _cmd);
     if (changed) ApolloSchedulePostReadStateDidChange();
 }
 
-%end
+// Like KVO's subclasses, report the original class so nothing that compares
+// classes sees the swap.
+static Class ApolloTrackedSetClass(__unused id self, __unused SEL _cmd) {
+    return sTrackedSetVisibleClass;
+}
+
+static void ApolloRecentlyReadInstallTrackedSetClass(NSMutableOrderedSet *trackerSet) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        Class original = object_getClass(trackerSet);
+        Class tracked = objc_allocateClassPair(original, "ApolloRecentlyReadTrackedOrderedSet", 0);
+        if (!tracked) {
+            ApolloLog(@"[RecentlyRead] Could not subclass %s; revisits will not bump", class_getName(original));
+            return;
+        }
+        sTrackedSetVisibleClass = [trackerSet class];
+        sTrackedSetAddObject = class_getMethodImplementation(original, @selector(addObject:));
+        sTrackedSetRemoveObject = class_getMethodImplementation(original, @selector(removeObject:));
+        sTrackedSetRemoveObjectAtIndex = class_getMethodImplementation(original, @selector(removeObjectAtIndex:));
+        sTrackedSetRemoveObjectsInRange = class_getMethodImplementation(original, @selector(removeObjectsInRange:));
+        sTrackedSetRemoveAllObjects = class_getMethodImplementation(original, @selector(removeAllObjects));
+        class_addMethod(tracked, @selector(addObject:), (IMP)ApolloTrackedSetAddObject, "v@:@");
+        class_addMethod(tracked, @selector(removeObject:), (IMP)ApolloTrackedSetRemoveObject, "v@:@");
+        class_addMethod(tracked, @selector(removeObjectAtIndex:), (IMP)ApolloTrackedSetRemoveObjectAtIndex, "v@:Q");
+        class_addMethod(tracked, @selector(removeObjectsInRange:), (IMP)ApolloTrackedSetRemoveObjectsInRange,
+                        "v@:{_NSRange=QQ}");
+        class_addMethod(tracked, @selector(removeAllObjects), (IMP)ApolloTrackedSetRemoveAllObjects, "v@:");
+        class_addMethod(tracked, @selector(class), (IMP)ApolloTrackedSetClass, "#@:");
+        objc_registerClassPair(tracked);
+        object_setClass(trackerSet, tracked);
+        ApolloLog(@"[RecentlyRead] Watching the tracker's read set (%s)", class_getName(original));
+    });
+}
 
 // MARK: - Mark Posts Read When Opened Via URL Scheme
 //

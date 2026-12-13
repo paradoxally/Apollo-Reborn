@@ -809,10 +809,11 @@ static void ApolloTagApplyDecisionToCell(id cell) {
     }
     RDKLink *link = ApolloTagLinkFromCell(cell);
     NSString *decision = ApolloTagFilterDecisionForLink(link);
-    // Most posts carry no tag. A cell that has never been given a decision
-    // has no overlay, reveal or latch to reset, so "none" needs no writes.
-    // (Overlays only exist under a stored decision.)
-    if ([decision isEqualToString:@"none"] && !objc_getAssociatedObject(cell, kApolloTagDecisionKey)) return;
+    // Most posts carry no tag. The applied link is written before any other
+    // tag state on a cell and is never cleared (the switched-off teardown
+    // keeps it), so a cell without one has no decision, overlay, reveal or
+    // latch to reset, and "none" needs no writes.
+    if ([decision isEqualToString:@"none"] && !objc_getAssociatedObject(cell, kApolloTagAppliedLinkKey)) return;
 
     // Reset per-overlay revealed kinds if cell was reused for a different link.
     void *appliedLinkPtr = (__bridge void *)link;

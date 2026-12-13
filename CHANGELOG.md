@@ -8,12 +8,12 @@ All notable changes to this project will be documented in this file.
 
 ### Performance
 
-Apollo Reborn now does about half as much of its own work while a feed or comment thread scrolls: its share of the main thread's busy time is down from **10.1% to 5.2%**, measured in the simulator with all of the changes below together.
+Apollo Reborn now does less of its own work while a feed or comment thread scrolls and while it launches. In our simulator tests, with all of the changes below together, its share of the main thread's busy time while scrolling fell from **10.1% to 5.2%**. Those tests had **Subreddit List Enhancements** off; with it on, as it is by default, the drop is smaller.
 
 - Improve **scrolling** — feed posts no longer redraw the comment count each time they scroll back on screen, each **flair** is measured once instead of on every layout pass, **link previews** no longer walk every post and comment as it loads, and the **subreddit list**'s index checks no longer run on feeds and comment threads (#107, #108, #109, #110: @paradoxally)
-- Keep **iPhone Duo** code off other iPhones, which skips more than **140,000 checks per feed scroll** (#111, #114, #115: @paradoxally)
-- Make **Recently Read** watch only its own list of read posts instead of every list of that kind in the app, removing about **195,000 checks per feed scroll** (#115: @paradoxally)
-- Improve **launch** — the tweak patches only Apollo's own code at startup instead of searching about **2,000 system libraries** first, taking about **35 ms** off its launch work (#113: @paradoxally)
+- Keep **iPhone Duo** code off other iPhones: its tab bar lookups, cell hooks and account sheet hooks no longer run on every scroll (#111, #114, #115: @paradoxally)
+- Make **Recently Read** watch only its own list of read posts instead of every list of that kind in the app, removing about **195,000 checks per feed scroll** in our tests (#115: @paradoxally)
+- Improve **launch** — the tweak patches only Apollo's own code at startup instead of searching about **2,000 system libraries** first, taking about **35 ms** off its launch work in our tests (#113: @paradoxally)
 - Use less memory and do less in the background — saving the **subreddit icon** list skips re-encoding up to 5,000 icons when nothing changed (**32 ms to 1.4 ms** per save), update checks reuse one connection to GitHub, and **Gallery View** keeps **13% less** post data (#114: @paradoxally)
 
 ### Features

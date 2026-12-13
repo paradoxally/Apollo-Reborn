@@ -201,7 +201,7 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.6.0", "line.horizontal.3.decrease.circle", "Tidier Filters & Blocks", "Every list folds and shows its count, and adding works the same everywhere." },
     { "4.6.0", "hand.raised.fill", "Less Tracking", "Apollo stops sending the same device ID and Reddit cookies with every account." },
     { "4.6.0", "paperplane.fill", "API-Key-Free Posting", "Accounts Reddit asks for a captcha can post again, and image posts report their result." },
-    { "4.7.0", "speedometer", "Smoother Scrolling", "Apollo Reborn does about half as much of its own work while feeds and threads scroll." },
+    { "4.7.0", "speedometer", "Smoother Scrolling", "Apollo Reborn does less of its own work while feeds and threads scroll." },
     { "4.7.0", "bolt.fill", "Quicker Launch", "Apollo Reborn starts up without searching every system library first." },
     { "4.7.0", "leaf.fill", "Lighter in the Background", "iPhone Duo code stays off other iPhones, and saves and update checks do less." },
     { "4.7.0", "arrow.triangle.2.circlepath", "Ready for 4.8.0", "Open this version once so the next update keeps the look you use now." },

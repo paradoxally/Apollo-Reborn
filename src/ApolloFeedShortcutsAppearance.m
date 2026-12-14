@@ -270,11 +270,15 @@ UIImage *ApolloFeedShortcutIconImage(NSInteger index,
     if (style == ApolloSubredditFeedIconStyleHoliday) {
         if (index < 0 || index >= 4) return nil;
         CGFloat side = ApolloFeedShortcutDisplayIconSize(style, layout, itemCount);
-        static NSMutableDictionary<NSNumber *, UIImage *> *icons;
+        static NSCache<NSNumber *, UIImage *> *icons;
         static dispatch_once_t onceToken;
-        dispatch_once(&onceToken, ^{ icons = [NSMutableDictionary dictionary]; });
+        dispatch_once(&onceToken, ^{
+            icons = [NSCache new];
+            icons.totalCostLimit = 4 * 1024 * 1024;
+        });
         NSNumber *key = ApolloFeedShortcutIconCacheKey(index, style, side, 0);
-        if (icons[key]) return icons[key];
+        UIImage *cached = [icons objectForKey:key];
+        if (cached) return cached;
 
         NSString *name = [NSString stringWithFormat:@"holiday-feed-%@", kApolloFeedShortcutShortTitles[index]];
         NSString *path = ApolloBundledResourcePath(name, @"png");
@@ -286,8 +290,10 @@ UIImage *ApolloFeedShortcutIconImage(NSInteger index,
             CGContextSetInterpolationQuality(context.CGContext, kCGInterpolationHigh);
             [source drawInRect:CGRectMake(0, 0, side, side)];
         }];
-        icons[key] = [icon imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
-        return icons[key];
+        icon = [icon imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+        CGFloat pixels = side * icon.scale;
+        [icons setObject:icon forKey:key cost:(NSUInteger)(pixels * pixels * 4)];
+        return icon;
     }
     if (style == ApolloSubredditFeedIconStyleClassic) {
         return [ApolloSubredditClassicMetaFeedIcon(index) imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];

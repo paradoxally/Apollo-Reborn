@@ -505,9 +505,11 @@ static id ApolloDuoPostColumnSpec(NSArray *children, CGFloat spacing, BOOL cente
 // back: a column that loads after its header laid out finds its body here.
 // Each entry holds the header (weak) and its pieces (weak).
 static NSMutableDictionary<NSString *, NSPointerArray *> *sApolloDuoPostOfferedBodies;
-// Bumped by ApolloDuoPostContentReleaseBody so an offer queued before a release
-// (offers come from Texture layout, off the main thread) can't restore the body.
+// Offers are queued from Texture layout, off the main thread. Each release
+// stamps its post with a new generation, and a queued offer is dropped only when
+// its own post was released after the offer was queued.
 static _Atomic(NSUInteger) sApolloDuoPostOfferGeneration;
+static NSMutableDictionary<NSString *, NSNumber *> *sApolloDuoPostReleaseGenerations;
 static NSHashTable<ApolloDuoPostContentViewController *> *sApolloDuoPostBodyColumns;
 
 void ApolloDuoPostContentDrawNewNode(id node) {
@@ -1241,12 +1243,14 @@ void ApolloDuoPostContentOfferBody(id header, id link, NSArray *pieces) {
     __weak id weakLink = link;
     NSUInteger generation = atomic_load(&sApolloDuoPostOfferGeneration);
     dispatch_async(dispatch_get_main_queue(), ^{
-        if (generation != atomic_load(&sApolloDuoPostOfferGeneration)) return;
         id strongLink = weakLink;
         NSArray *objects = offer.allObjects;
         if (!strongLink || ![offer pointerAtIndex:0] || objects.count < 2) return;
         NSString *key = ApolloDuoPostKey(strongLink);
         if (!key) return;
+        NSNumber *released = sApolloDuoPostReleaseGenerations[key];
+        if (released.unsignedIntegerValue > generation) return;
+        [sApolloDuoPostReleaseGenerations removeObjectForKey:key];
         if (!sApolloDuoPostOfferedBodies) sApolloDuoPostOfferedBodies = [NSMutableDictionary dictionary];
         sApolloDuoPostOfferedBodies[key] = offer;
         NSArray *offeredPieces = [objects subarrayWithRange:NSMakeRange(1, objects.count - 1)];
@@ -1260,7 +1264,8 @@ void ApolloDuoPostContentReleaseBody(id link) {
     if (!link) return;
     NSString *key = ApolloDuoPostKey(link);
     if (!key) return;
-    atomic_fetch_add(&sApolloDuoPostOfferGeneration, 1);
+    if (!sApolloDuoPostReleaseGenerations) sApolloDuoPostReleaseGenerations = [NSMutableDictionary dictionary];
+    sApolloDuoPostReleaseGenerations[key] = @(atomic_fetch_add(&sApolloDuoPostOfferGeneration, 1) + 1);
     [sApolloDuoPostOfferedBodies removeObjectForKey:key];
     for (ApolloDuoPostContentViewController *column in sApolloDuoPostBodyColumns.allObjects) {
         if ([column.postKey isEqualToString:key]) [column releaseBody];

@@ -22,6 +22,17 @@ BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, uint32_t linkedSDKVersi
     return YES;
 }
 
+BOOL ApolloInstallMarkerApplyClassicMigration(NSUserDefaults *defaults, uint32_t linkedSDKVersion) {
+    if (linkedSDKVersion == 0 || !ApolloSDKIsLiquidGlassBuild(linkedSDKVersion)) return NO;
+    if ([defaults objectForKey:UDKeyLiquidGlassEnabled]) return NO;
+    id marker = [defaults objectForKey:UDKeyInstalledBuildMarker];
+    if (![marker isKindOfClass:NSDictionary.class]) return NO;
+    id glassBuild = ((NSDictionary *)marker)[ApolloInstallMarkerGlassBuildKey];
+    if (![glassBuild isKindOfClass:NSNumber.class] || [glassBuild boolValue]) return NO;
+    [defaults setBool:NO forKey:UDKeyLiquidGlassEnabled];
+    return YES;
+}
+
 NSDictionary *ApolloInstallMarkerStripped(NSDictionary *preferences) {
     if (!preferences[UDKeyInstalledBuildMarker]) return preferences;
     NSMutableDictionary *stripped = [preferences mutableCopy];

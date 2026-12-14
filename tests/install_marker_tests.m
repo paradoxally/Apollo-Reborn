@@ -81,6 +81,72 @@ static void TestStripped(void) {
     CHECK([ApolloInstallMarkerStripped(plain) isEqualToDictionary:plain], @"preferences without a marker pass through");
 }
 
+static void ResetMigrationState(NSUserDefaults *defaults) {
+    [defaults removeObjectForKey:UDKeyInstalledBuildMarker];
+    [defaults removeObjectForKey:UDKeyLiquidGlassEnabled];
+}
+
+static void TestClassicMigration(NSUserDefaults *defaults) {
+    ResetMigrationState(defaults);
+    CHECK(ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0"), @"4.7.0 classic IPA records its marker");
+    CHECK(ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a classic install updated to a glass IPA is migrated");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] != nil && ![defaults boolForKey:UDKeyLiquidGlassEnabled],
+          @"Liquid Glass saved off, got %@", [defaults objectForKey:UDKeyLiquidGlassEnabled]);
+    CHECK(ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.8.0"), @"4.8.0 then records a glass marker");
+    [defaults setBool:YES forKey:UDKeyLiquidGlassEnabled];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"it runs once: turning glass back on sticks");
+    CHECK([defaults boolForKey:UDKeyLiquidGlassEnabled], @"the user's later choice is kept");
+
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0");
+    CHECK(ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a classic install below iOS 26 is migrated too");
+
+    // Classic 4.7.0, then the glass 4.7.0 IPA on purpose, then 4.8.0. No 4.7.0
+    // build runs the migration; the glass 4.7.0 launch only records its marker.
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0");
+    ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0");
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"moving to the glass 4.7.0 IPA first keeps glass on in 4.8.0");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved after a deliberate glass install");
+}
+
+static void TestClassicMigrationSkips(NSUserDefaults *defaults) {
+    ResetMigrationState(defaults);
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"no marker (skipped 4.7.0, or a fresh install): untouched");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved without a marker");
+
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0");
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a glass install stays on glass");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved for a glass install");
+
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0");
+    [defaults setBool:YES forKey:UDKeyLiquidGlassEnabled];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a saved choice (YES) is never overridden");
+    CHECK([defaults boolForKey:UDKeyLiquidGlassEnabled], @"saved YES kept");
+
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0");
+    [defaults setBool:NO forKey:UDKeyLiquidGlassEnabled];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a saved NO needs no write");
+
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0");
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kClassicSDK), @"still on a classic IPA: nothing to migrate");
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, 0), @"an unreadable SDK migrates nothing");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved for classic or unreadable binaries");
+
+    ResetMigrationState(defaults);
+    [defaults setObject:@"classic" forKey:UDKeyInstalledBuildMarker];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a malformed marker is not trusted");
+    [defaults setObject:@{ ApolloInstallMarkerVersionKey: @"v4.7.0" } forKey:UDKeyInstalledBuildMarker];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a marker without glassBuild is not trusted");
+    [defaults setObject:@{ ApolloInstallMarkerGlassBuildKey: @"NO" } forKey:UDKeyInstalledBuildMarker];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a non-number glassBuild is not trusted");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved from malformed markers");
+}
+
 int main(void) {
     @autoreleasepool {
         NSString *suite = [NSString stringWithFormat:@"apollo.install-marker-tests.%@", NSUUID.UUID.UUIDString];
@@ -89,6 +155,8 @@ int main(void) {
         TestUnreadableSDKWritesNothing(defaults);
         TestRecordReplacesMalformedValues(defaults);
         TestStripped();
+        TestClassicMigration(defaults);
+        TestClassicMigrationSkips(defaults);
         [defaults removePersistentDomainForName:suite];
         if (sFailures) {
             fprintf(stderr, "%d of %d install marker checks failed\n", sFailures, sChecks);

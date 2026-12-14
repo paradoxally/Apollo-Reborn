@@ -794,6 +794,11 @@ static void ApolloInitializeLiquidGlassMode(void) {
         // hook installation on IsLiquidGlass(). Register the default here as
         // well so fresh installs and backups predating the key keep glass on.
         NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+        // Before registerDefaults and ApolloInstallMarkerRecord: it reads the
+        // unregistered setting and the previous launch's marker.
+        if (ApolloInstallMarkerApplyClassicMigration(defaults, sdkVersion)) {
+            ApolloLog(@"[LiquidGlassMode] Previous launch ran a classic IPA; saved Liquid Glass off");
+        }
         [defaults registerDefaults:@{ UDKeyLiquidGlassEnabled: @YES }];
         BOOL requestedGlass = [defaults boolForKey:UDKeyLiquidGlassEnabled];
         if (ApolloInstallMarkerRecord(defaults, sdkVersion, glassRuntime, @(TWEAK_VERSION))) {

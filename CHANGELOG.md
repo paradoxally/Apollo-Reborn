@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.8.0] - 2026-12-14
+
+### Important
+
+- **Apollo Reborn now comes as two downloads: Apollo Reborn and Apollo Reborn No Extensions.** Both come with Liquid Glass. Every source you already use, including Standard, No Extensions, GLASS and GLASS Icons, now installs the matching download and keeps updating it.
+- **If you opened 4.7.0 on a classic download, you keep the classic look.** Otherwise, on iOS 26 and later, this update opens with Liquid Glass on; switch back any time in **Settings > Apollo Reborn > Interface > Appearance**. Below iOS 26 nothing changes, and the iPhone Duo always uses Liquid Glass.
+
+### Features
+
+- Keep the classic look after updating from a classic download of 4.7.0: Apollo Reborn switches Liquid Glass off once, and you can turn it back on any time (#118: @paradoxally)
+- Add **Holiday extras** under **Settings > Apollo Reborn > Interface > Special**, all off by default: **Snowfall** across the app, **Snow on Tab Bar**, and **Holiday Tab Icons** (a gift, a stocking, a snowman, a candy-cane magnifier and a wreath), plus a **Holiday** Icon Style for Feed Shortcuts ([#1896](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1896): @IllIIllIllIllII, #117: @paradoxally)
+- Add eight **Christmas app icons**: 8-Bit Noel, Frostbite and Silent Night in Helios, and Fossil Noel, Sleigh Ride, Polar Lights, North Pole and Special Delivery in Apollo Classics ([#1893](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1893): @IllIIllIllIllII)
+- Add a **What's New** row to Settings that reopens this version's highlights any time, and a **Release Notes** link on the sheet with the version's full changelog ([#1875](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1875): @IllIIllIllIllII)
+- Mark **new settings** with a blue dot, along with every row leading to them, until you tap the row once ([#1888](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1888): @IllIIllIllIllII)
+- Add a **Post & Comments** landscape layout for the open **iPhone Duo** under **Settings > Apollo Reborn > Features > iPhone Duo > Posts**: a post opens full width, with its media, link or text in a column beside the comments when Split View is on ([#1877](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1877): @IllIIllIllIllII, #117: @paradoxally)
+- Give this release's **What's New** a Christmas look, with North Pole, a string of lights and Santa's sleigh ([#1892](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1892): @icpryde)
+
+### Fixes
+
+- Unmute the video playing in the feed or at the top of a post when you press a **volume button**, as the fullscreen viewer does ([#1885](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1885): @icpryde)
+- Play **videos in comments** and in a post's text on their own when inline autoplay is set to Always, and give them the post video's hold menu with **Save Video**; **Autoplay Inline GIFs** is now **Autoplay GIFs & Videos** ([#1895](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1895): @IllIIllIllIllII)
+- Leave the posts your **Filters & Blocks** hide out of **Gallery View**, instead of filtered subreddits, keywords and Post Filters coming back in its grid ([#1881](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1881): @icpryde)
+- Keep the **system Picture in Picture** window playing when you swipe home from a fullscreen video with feed autoplay on, instead of it closing a second or two later ([#1859](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1859): @cachrisman)
+- Keep feed **GIFs and videos** loading while one of them is slow or stuck, and stop the feed briefly stalling while a video's size loads ([#1728](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1728): @Thetromboneman1)
+- Show the Reddit sign-in sheet when **Sign In with Reddit** on Setup's Reddit API Key page uses a Web app API key (an http or https redirect URI), instead of nothing happening ([#1884](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1884): @nickclyde)
+- Keep a subreddit's header hidden while you type in its **search** with Compact or Immersive headers on Liquid Glass ([#1880](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1880): @icpryde)
+- Keep the optional text on one-photo posts when **Media Upload Host** is **Image Chest**, instead of posting just the photo ([#1886](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1886): @IllIIllIllIllII)
+- Shorten a thread's title with "…" when a Live Activity pushes the buttons toward it on the unfolded **iPhone Duo**, instead of the title running under them ([#1882](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1882): @IllIIllIllIllII)
+
 ## [v4.7.0] - 2026-12-13
 
 ### Important
@@ -1921,6 +1950,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.8.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.7.0...v1.15.11_4.8.0
 [v4.7.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.3...v1.15.11_4.7.0
 [v4.6.3]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.2...v1.15.11_4.6.3
 [v4.6.2]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.1...v1.15.11_4.6.2

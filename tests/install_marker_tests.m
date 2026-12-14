@@ -99,7 +99,15 @@ static void TestClassicMigration(NSUserDefaults *defaults) {
 
     ResetMigrationState(defaults);
     ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0");
-    CHECK(ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a classic install below iOS 26 is migrated too");
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a classic install last opened below iOS 26 never chose classic over glass: untouched");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved for a classic install below iOS 26");
+
+    // Opened 4.7.0 below iOS 26, updated the OS, opened 4.7.0 again: the marker
+    // now says iOS 26, so the classic choice counts.
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0");
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0");
+    CHECK(ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a classic install reopened on iOS 26 is migrated");
 
     // Classic 4.7.0, then the glass 4.7.0 IPA on purpose, then 4.8.0. No 4.7.0
     // build runs the migration; the glass 4.7.0 launch only records its marker.
@@ -144,6 +152,10 @@ static void TestClassicMigrationSkips(NSUserDefaults *defaults) {
     CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a marker without glassBuild is not trusted");
     [defaults setObject:@{ ApolloInstallMarkerGlassBuildKey: @"NO" } forKey:UDKeyInstalledBuildMarker];
     CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a non-number glassBuild is not trusted");
+    [defaults setObject:@{ ApolloInstallMarkerGlassBuildKey: @NO } forKey:UDKeyInstalledBuildMarker];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a marker without glassRuntime is not trusted");
+    [defaults setObject:@{ ApolloInstallMarkerGlassBuildKey: @NO, ApolloInstallMarkerGlassRuntimeKey: @"YES" } forKey:UDKeyInstalledBuildMarker];
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a non-number glassRuntime is not trusted");
     CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved from malformed markers");
 }
 

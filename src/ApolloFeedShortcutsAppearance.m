@@ -267,6 +267,34 @@ UIImage *ApolloFeedShortcutIconImage(NSInteger index,
                                      ApolloSubredditFeedIconStyle style,
                                      ApolloSubredditFeedLayout layout,
                                      NSUInteger itemCount) {
+    if (style == ApolloSubredditFeedIconStyleHoliday) {
+        if (index < 0 || index >= 4) return nil;
+        CGFloat side = ApolloFeedShortcutDisplayIconSize(style, layout, itemCount);
+        static NSCache<NSNumber *, UIImage *> *icons;
+        static dispatch_once_t onceToken;
+        dispatch_once(&onceToken, ^{
+            icons = [NSCache new];
+            icons.totalCostLimit = 4 * 1024 * 1024;
+        });
+        NSNumber *key = ApolloFeedShortcutIconCacheKey(index, style, side, 0);
+        UIImage *cached = [icons objectForKey:key];
+        if (cached) return cached;
+
+        NSString *name = [NSString stringWithFormat:@"holiday-feed-%@", kApolloFeedShortcutShortTitles[index]];
+        NSString *path = ApolloBundledResourcePath(name, @"png");
+        UIImage *source = path.length ? [UIImage imageWithContentsOfFile:path] : nil;
+        if (!source) return ApolloFeedShortcutIconImage(index, ApolloSubredditFeedIconStyleTinted, layout, itemCount);
+
+        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side)];
+        UIImage *icon = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+            CGContextSetInterpolationQuality(context.CGContext, kCGInterpolationHigh);
+            [source drawInRect:CGRectMake(0, 0, side, side)];
+        }];
+        icon = [icon imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+        CGFloat pixels = side * icon.scale;
+        [icons setObject:icon forKey:key cost:(NSUInteger)(pixels * pixels * 4)];
+        return icon;
+    }
     if (style == ApolloSubredditFeedIconStyleClassic) {
         return [ApolloSubredditClassicMetaFeedIcon(index) imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
     }

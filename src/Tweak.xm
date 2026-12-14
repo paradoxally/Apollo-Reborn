@@ -4538,6 +4538,9 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
                                     UDKeyEnableFLEX: @NO,
                                     UDKeyVerboseLogging: @NO,
                                     UDKeyAutomaticBackupsEnabled: @NO,
+                                    UDKeyHolidaySnowfallEnabled: @NO,
+                                    UDKeyHolidaySnowCapEnabled: @NO,
+                                    UDKeyHolidayTabIconsEnabled: @NO,
                                     UDKeyAutomaticBackupIntervalDays: @3,
                                     UDKeyAutomaticBackupDestination: @0,
                                     UDKeyCrashCaptureEnabled: @YES,
@@ -4643,6 +4646,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
                                     UDKeyDuoFeedSidebarEnabled: @NO,
                                     UDKeyDuoFeedSidebarStyle: @(ApolloDuoFeedSidebarStyleStandard),
                                     UDKeyDuoFeedSidebarContent: @(ApolloDuoFeedSidebarContentFavorites),
+                                    UDKeyDuoLandscapeLayout: @0,
+                                    UDKeyDuoPostLinksLoadAutomatically: @YES,
                                     UDKeySubredditSwitcherSheetEnabled: @(ApolloDeviceIsDuo()),
                                     UDKeyIPadPaneLayout: @NO,
                                     UDKeyLiquidGlassEnabled: @YES,
@@ -4721,6 +4726,9 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     NSUserDefaults *standardDefaults = [NSUserDefaults standardUserDefaults];
     [standardDefaults registerDefaults:defaultValues];
     sAutomaticBackupsEnabled = [standardDefaults boolForKey:UDKeyAutomaticBackupsEnabled];
+    sHolidaySnowfallEnabled = [standardDefaults boolForKey:UDKeyHolidaySnowfallEnabled];
+    sHolidaySnowCapEnabled = [standardDefaults boolForKey:UDKeyHolidaySnowCapEnabled];
+    sHolidayTabIconsEnabled = [standardDefaults boolForKey:UDKeyHolidayTabIconsEnabled];
     sAutomaticBackupIntervalDays = [standardDefaults integerForKey:UDKeyAutomaticBackupIntervalDays];
     if (![@[@1, @3, @7] containsObject:@(sAutomaticBackupIntervalDays)]) {
         sAutomaticBackupIntervalDays = 3;
@@ -5001,6 +5009,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     sDuoFeedSidebarEnabled = [standardDefaults boolForKey:UDKeyDuoFeedSidebarEnabled];
     sDuoFeedSidebarStyle = [standardDefaults integerForKey:UDKeyDuoFeedSidebarStyle];
     sDuoFeedSidebarContent = [standardDefaults integerForKey:UDKeyDuoFeedSidebarContent];
+    sDuoLandscapeLayout = [standardDefaults integerForKey:UDKeyDuoLandscapeLayout] == 1 ? 1 : 0;
+    sDuoPostLinksLoadAutomatically = [standardDefaults boolForKey:UDKeyDuoPostLinksLoadAutomatically];
     sSubredditSwitcherSheetEnabled = [standardDefaults boolForKey:UDKeySubredditSwitcherSheetEnabled];
     // Value 1 belonged to the removed side-by-side experiment. Keep Focused
     // feed at 2 so existing selections survive this menu cleanup.
@@ -5059,7 +5069,7 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     sSubredditFeedIconStyle = [standardDefaults integerForKey:UDKeySubredditFeedIconStyle];
     sSubredditFeedLayout = [standardDefaults integerForKey:UDKeySubredditFeedLayout];
     if (sSubredditFeedIconStyle < ApolloSubredditFeedIconStyleClassic ||
-        sSubredditFeedIconStyle > ApolloSubredditFeedIconStyleMonochrome) {
+        sSubredditFeedIconStyle > ApolloSubredditFeedIconStyleHoliday) {
         sSubredditFeedIconStyle = ApolloSubredditFeedIconStyleClassic;
         [standardDefaults setInteger:sSubredditFeedIconStyle forKey:UDKeySubredditFeedIconStyle];
     }

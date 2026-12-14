@@ -22,6 +22,14 @@ extern NSString *const ApolloInstallMarkerVersionKey;
 // earlier launch's marker may describe a different IPA than this one.
 BOOL ApolloInstallMarkerRecord(NSUserDefaults *defaults, uint32_t linkedSDKVersion, BOOL glassRuntime, NSString *version);
 
+// Saves Liquid Glass off once when the binary that ran last was a classic IPA,
+// this one is a Liquid Glass IPA, and the Liquid Glass setting was never saved.
+// Classic builds never write that setting, so an unsaved one means the user
+// never chose. Call before registerDefaults: a registered default counts as
+// saved to objectForKey:. Call before ApolloInstallMarkerRecord too, which
+// overwrites the previous run's marker. Returns whether it saved.
+BOOL ApolloInstallMarkerApplyClassicMigration(NSUserDefaults *defaults, uint32_t linkedSDKVersion);
+
 // A copy of a preferences snapshot without the marker. The marker describes the
 // binary on the device that wrote it, so it must never travel in a backup.
 NSDictionary *ApolloInstallMarkerStripped(NSDictionary *preferences);

@@ -100,6 +100,14 @@ static void TestClassicMigration(NSUserDefaults *defaults) {
     ResetMigrationState(defaults);
     ApolloInstallMarkerRecord(defaults, kClassicSDK, NO, @"v4.7.0");
     CHECK(ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"a classic install below iOS 26 is migrated too");
+
+    // Classic 4.7.0, then the glass 4.7.0 IPA on purpose, then 4.8.0. No 4.7.0
+    // build runs the migration; the glass 4.7.0 launch only records its marker.
+    ResetMigrationState(defaults);
+    ApolloInstallMarkerRecord(defaults, kClassicSDK, YES, @"v4.7.0");
+    ApolloInstallMarkerRecord(defaults, kGlassSDK, YES, @"v4.7.0");
+    CHECK(!ApolloInstallMarkerApplyClassicMigration(defaults, kGlassSDK), @"moving to the glass 4.7.0 IPA first keeps glass on in 4.8.0");
+    CHECK([defaults objectForKey:UDKeyLiquidGlassEnabled] == nil, @"nothing saved after a deliberate glass install");
 }
 
 static void TestClassicMigrationSkips(NSUserDefaults *defaults) {

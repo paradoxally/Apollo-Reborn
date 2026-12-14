@@ -207,7 +207,7 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.7.0", "leaf.fill", "Lighter in the Background", "iPhone Duo code stays off other iPhones, and saves and update checks do less." },
     { "4.7.0", "arrow.triangle.2.circlepath", "Ready for the Next Update", "The last update with six downloads. Open it once so the next update keeps your look." },
     { "4.8.0", "square.and.arrow.down", "Two Downloads", "Two downloads replace six, and every source you use keeps updating on its own." },
-    { "4.8.0", "paintbrush.fill", "Classic Look", "Prefer the classic look? Switch off Liquid Glass in Settings > Apollo Reborn > Interface > Appearance." },
+    { "4.8.0", "paintbrush.fill", "Classic Look", "On iOS 26 and later, prefer the classic look? Switch off Liquid Glass in Settings > Apollo Reborn > Interface > Appearance." },
     { "4.8.0", "snowflake", "Holiday Extras", "Snowfall, snow on the tab bar and festive tab icons, in Interface > Special." },
     { "4.8.0", "gift.fill", "Christmas Icons", "Eight new app icons join Helios and Apollo Classics." },
     { "4.8.0", "sparkles", "What's New Anytime", "Reopen this sheet from Settings, with each version's full release notes." },

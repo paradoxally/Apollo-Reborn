@@ -29,6 +29,8 @@ BOOL ApolloInstallMarkerApplyClassicMigration(NSUserDefaults *defaults, uint32_t
     if (![marker isKindOfClass:NSDictionary.class]) return NO;
     id glassBuild = ((NSDictionary *)marker)[ApolloInstallMarkerGlassBuildKey];
     if (![glassBuild isKindOfClass:NSNumber.class] || [glassBuild boolValue]) return NO;
+    id glassRuntime = ((NSDictionary *)marker)[ApolloInstallMarkerGlassRuntimeKey];
+    if (![glassRuntime isKindOfClass:NSNumber.class] || ![glassRuntime boolValue]) return NO;
     [defaults setBool:NO forKey:UDKeyLiquidGlassEnabled];
     return YES;
 }

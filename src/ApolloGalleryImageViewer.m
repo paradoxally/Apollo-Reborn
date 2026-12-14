@@ -685,7 +685,7 @@ static UIButton *ApolloGalleryChromeButton(UIImage *symbol, NSString *title, UIV
 // video ever played (issue #1104: Gallery View shown on CarPlay through
 // CarBridge/CarCast).
 @property (nonatomic) CGSize lastLaidOutPageSize;
-@property (nonatomic, strong, nullable) NSMutableDictionary<NSNumber *, UIImage *> *placeholderImages;
+@property (nonatomic, strong, nullable) NSCache<NSNumber *, UIImage *> *placeholderImages;
 @property (nonatomic) BOOL initialPlaybackTimeUsed;
 // The full-screen viewer this one opened was closing with its video paused,
 // so this one comes back paused too.
@@ -1636,7 +1636,7 @@ static NSString *ApolloGalleryTimeString(NSTimeInterval seconds) {
         [cell configureWithItem:items[indexPath.item]];
     }
     cell.mutedOverride = self.embeddedVideosMuted;
-    [cell showPlaceholderImage:self.placeholderImages[@(indexPath.item)]];
+    [cell showPlaceholderImage:[self.placeholderImages objectForKey:@(indexPath.item)]];
     // The starting page's video picks up where the screen around left it, once.
     if (indexPath.item == self.pendingInitialIndex && !self.initialPlaybackTimeUsed &&
         CMTIME_IS_VALID(self.initialPlaybackTime)) {
@@ -1648,8 +1648,12 @@ static NSString *ApolloGalleryTimeString(NSTimeInterval seconds) {
 
 - (void)setPlaceholderImage:(UIImage *)image forItemAtIndex:(NSInteger)index {
     if (!image || index < 0) return;
-    if (!self.placeholderImages) self.placeholderImages = [NSMutableDictionary dictionary];
-    self.placeholderImages[@(index)] = image;
+    if (!self.placeholderImages) {
+        self.placeholderImages = [NSCache new];
+        self.placeholderImages.totalCostLimit = 32 * 1024 * 1024;
+    }
+    CGFloat width = image.size.width * image.scale, height = image.size.height * image.scale;
+    [self.placeholderImages setObject:image forKey:@(index) cost:(NSUInteger)(width * height * 4)];
 }
 
 - (CMTime)currentPlaybackTime {

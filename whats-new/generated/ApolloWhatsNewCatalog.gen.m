@@ -214,7 +214,7 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.8.0", "sparkles", "What's New Anytime", "Reopen this sheet from Settings, with each version's full release notes." },
     { "4.9.0", "magnifyingglass", "Search Bars", "On Liquid Glass, keep the search bars, hide them until you pull down, or turn them off." },
     { "4.9.0", "pin.fill", "More Floating Tabs", "Keep subreddits as well as posts, up to eight at once. Turn them on in Posts & Feeds." },
-    { "4.9.0", "pip.fill", "Picture in Picture", "Turn on In-App PiP, then hold any feed video to keep watching while you scroll." },
+    { "4.9.0", "pip.fill", "Picture in Picture", "Turn on In-App PiP, then hold a video in a large post to keep watching as you scroll." },
     { "4.9.0", "slider.horizontal.3", "Your Editor Toolbar", "Reorder or hide the buttons above the keyboard, in Apollo Reborn > Interface." },
     { "4.9.0", "snowflake", "Reborn Themes", "The Holiday extras moved to Theme Manager, with six more to try." },
 };

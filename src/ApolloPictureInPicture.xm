@@ -780,6 +780,10 @@ static BOOL PiPPlayerPlayedToEndAndParked(AVPlayer *player) {
 - (BOOL)canBecomeKeyWindow {
     return NO;
 }
+// Leave the status bar to Apollo's window (see ApolloFloatingTabsWindow).
+- (BOOL)_canAffectStatusBarAppearance {
+    return NO;
+}
 @end
 
 @interface ApolloPiPRootViewController : UIViewController

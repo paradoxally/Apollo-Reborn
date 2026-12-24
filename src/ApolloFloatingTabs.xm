@@ -633,6 +633,12 @@ int64_t ApolloFloatingTabsPendingCommentSortForPost(NSString *postID) {
 - (BOOL)canBecomeKeyWindow {
     return NO;
 }
+// UIKit takes the status bar's look from the topmost full-screen window that
+// may affect it. Without this, the bubbles kept the clock on screen over
+// fullscreen media, on top of its close and Picture in Picture buttons.
+- (BOOL)_canAffectStatusBarAppearance {
+    return NO;
+}
 @end
 
 @interface ApolloFloatingTabsRootViewController : UIViewController

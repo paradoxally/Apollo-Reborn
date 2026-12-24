@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
 - Fix a **crash** when tapping a comment to collapse it ([#1964](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1964): @icpryde)
 - Upload **photos in comments** to Reddit again, instead of failing with "Error Uploading Album" ([#1934](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1934): @EricKirschenmann)
 - Keep the picture moving when the first **video** starts on a very fast connection, instead of it freezing for a second or two while the sound plays on ([#1963](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1963): @icpryde)
+- Hide the clock and battery over **fullscreen photos and videos** while a floating tab or the Picture in Picture card is open, so they no longer cover the close button and block taps on it (#123: @paradoxally)
 - Keep a fullscreen **video** playing after you slide to another part of it, instead of it sometimes staying paused or jumping back to near the start ([#1954](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1954): @icpryde)
 - Bring back **Download Video…** in the menu you get by holding a video ([#1917](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1917): @Thetromboneman1)
 - Play **streamain** clips in the feed again, which covers most goal clips on r/soccer, and add streamff.top ([#1968](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1968): @icpryde)

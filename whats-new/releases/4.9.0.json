@@ -4,8 +4,8 @@
   "headline": "What's New in Apollo Reborn",
   "items": [
     { "icon": "magnifyingglass", "title": "Search Bars", "subtitle": "On Liquid Glass, keep the search bars, hide them until you pull down, or turn them off." },
-    { "icon": "pin.fill", "title": "More Floating Tabs", "subtitle": "Keep subreddits as well as posts, with up to eight tabs at once." },
-    { "icon": "pip.fill", "title": "Picture in Picture", "subtitle": "Hold any video in the feed to pop it out and keep watching while you scroll." },
+    { "icon": "pin.fill", "title": "More Floating Tabs", "subtitle": "Keep subreddits as well as posts, up to eight at once. Turn them on in Posts & Feeds." },
+    { "icon": "pip.fill", "title": "Picture in Picture", "subtitle": "Turn on In-App PiP, then hold any feed video to keep watching while you scroll." },
     { "icon": "slider.horizontal.3", "title": "Your Editor Toolbar", "subtitle": "Reorder or hide the buttons above the keyboard, in Apollo Reborn > Interface." },
     { "icon": "snowflake", "title": "Reborn Themes", "subtitle": "The Holiday extras moved to Theme Manager, with six more to try." }
   ]

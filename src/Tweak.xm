@@ -60,6 +60,7 @@
 #import "ApolloWebSessionLoginViewController.h"
 #import "ApolloMessageDraftStore.h"
 #import "ApolloAccountCredentials.h"
+#import "ApolloAnimeTrackerAuth.h"
 #import "ApolloRedditTracking.h"
 #import "ApolloPerAccountFavorites.h"
 #import "ApolloFavoritesSorting.h"
@@ -2268,6 +2269,8 @@ void ApolloPrepareRandomNSFWSubredditSource(
 %end
 
 static const char kARScheme     = '\0';
+// A session that is not Apollo's Reddit sign-in (Anime Lookup's tracker sign-in).
+static const char kARForeignSession = '\0';
 static const char kARAuthURL    = '\0';
 static const char kARCompletion = '\0';
 // On a sign-in session: the completion Apollo passed in, before our wrapper.
@@ -2492,6 +2495,15 @@ static void ApolloExplainMissingRedditAPIKey(UIWindow *window) {
 - (instancetype)initWithURL:(NSURL *)URL
         callbackURLScheme:(NSString *)callbackURLScheme
         completionHandler:(void (^)(NSURL *, NSError *))completionHandler {
+    // Anime Lookup's AniList / MyAnimeList sign-in is not a Reddit sign-in:
+    // nothing below (the Reddit OAuth bookkeeping, the WKWebView sheet, the
+    // missing-API-key alert) applies to it. -start sees no associated URL or
+    // completion on such a session and goes straight to the system sheet.
+    if (ApolloAnimeTrackerOwnsAuthURL(URL)) {
+        id session = %orig;
+        objc_setAssociatedObject(session ?: self, &kARForeignSession, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return session;
+    }
     sRelayedSafariSignInPage = nil;
     sRelayedSafariSignInRedirectURI = nil;
     sRelayedSafariSignInState = nil;
@@ -2540,6 +2552,7 @@ static void ApolloExplainMissingRedditAPIKey(UIWindow *window) {
 }
 
 - (BOOL)start {
+    if (objc_getAssociatedObject(self, &kARForeignSession)) return %orig;   // not a Reddit sign-in
     NSURL *authURL = objc_getAssociatedObject(self, &kARAuthURL);
     void (^completion)(NSURL *, NSError *) = objc_getAssociatedObject(self, &kARCompletion);
 
@@ -4608,6 +4621,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
                                     UDKeyDevvitInteractivePosts: @NO,
                                     UDKeyDevvitFeedWidgets: @YES,
                                     UDKeyFloatingPostTabs: @NO,
+                                    UDKeyAnimeLookupEnabled: @NO,
+                                    UDKeyAnimeTrackerLinks: @YES,
                                     UDKeyFloatingPostTabsMagnet: @YES,
                                     UDKeyFloatingPostTabsPreview: @YES,
                                     UDKeyFloatingPostTabsOutside: @NO,
@@ -4714,6 +4729,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
                                     UDKeyMicrosoftTranslateRegion: @"",
                                     UDKeyTranslationSkipLanguages: @[],
                                     UDKeyAppleTranslateSheet: @NO,
+                                    UDKeyComposerTranslateButton: @YES,
+                                    UDKeyComposerTranslateEngine: @"auto",
                                     UDKeyEnableAISummaries: @NO,
                                     UDKeyEnableAIPostSummaries: @YES,
                                     UDKeyEnableAICommentSummaries: @YES,
@@ -4824,6 +4841,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     sDevvitInteractivePosts = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyDevvitInteractivePosts];
     sDevvitFeedWidgets = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyDevvitFeedWidgets];
     sFloatingPostTabs = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyFloatingPostTabs];
+    sAnimeLookup = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyAnimeLookupEnabled];
+    sAnimeTrackerLinks = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyAnimeTrackerLinks];
     sFloatingPostTabsMagnet = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyFloatingPostTabsMagnet];
     sFloatingPostTabsPreview = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyFloatingPostTabsPreview];
     sFloatingPostTabsOutside = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyFloatingPostTabsOutside];
@@ -5217,6 +5236,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     }
 
     sAppleTranslateSheet = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyAppleTranslateSheet];
+    sComposerTranslateButton = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyComposerTranslateButton];
+    sComposerTranslateEngine = [[NSUserDefaults standardUserDefaults] stringForKey:UDKeyComposerTranslateEngine] ?: @"auto";
 
     // Web JSON: read the flag here, but defer the keychain-backed
     // cookie/modhash/username hydration until AFTER the SecItem fishhooks are

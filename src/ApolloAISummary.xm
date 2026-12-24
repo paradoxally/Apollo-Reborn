@@ -32,6 +32,7 @@
 #import "ApolloState.h"
 #import "ApolloTextureDecls.h"
 #import "ApolloDevvitPosts.h"
+#import "localization/ApolloAppLanguage.h"
 #import "Tweak.h"
 #import "ApolloClasses.h"
 
@@ -177,7 +178,7 @@ static NSString *ApolloAISummaryLanguageForBackend(BOOL cloud, BOOL *picked) {
     // supported language.
     BOOL choiceIsCandidate = sAISummaryLanguage.length > 0 && (cloud || writable);
     if (choiceIsCandidate) [candidates addObject:sAISummaryLanguage];
-    [candidates addObjectsFromArray:[NSLocale preferredLanguages] ?: @[]];
+    [candidates addObjectsFromArray:ApolloAppLanguageDeviceLanguages()];
     NSString *summaryLanguage = nil;
     if (picked) *picked = NO;
     for (NSUInteger i = 0; i < candidates.count; i++) {
@@ -2150,7 +2151,7 @@ static NSAttributedString *ApolloAISummaryAttributedText(NSString *title,
         // existed fall back to "AI-generated".
         NSString *generator = modelLabel.length > 0 ? modelLabel : @"AI-generated";
         NSString *caption = (!isPost && sourceCount > 0)
-            ? [NSString stringWithFormat:@"\n\n%@ · based on %lu representative comments · may be inaccurate",
+            ? [NSString stringWithFormat:@"\n\n%@ · Based on %lu representative comments · may be inaccurate",
                                          generator, (unsigned long)sourceCount]
             : [NSString stringWithFormat:@"\n\n%@ · may be inaccurate", generator];
         [result appendAttributedString:[[NSAttributedString alloc] initWithString:caption

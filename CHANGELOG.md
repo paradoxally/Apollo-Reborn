@@ -4,6 +4,56 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.9.0] - 2026-12-24
+
+### Important
+
+- **Deleted comments are now looked up only for the posts you ask for.** "Always Show" is gone. With **Settings > Apollo Reborn > Comments > Deleted Comments** on, pick **Show Deleted Comments** from a post's ••• menu. If you used Always Show, the setting stays on, and when the archive it relies on is down, Apollo now says so ([#1955](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1955): @icpryde)
+
+### Features
+
+- Add a **Search Bars** setting under **Settings > Apollo Reborn > Interface** for Liquid Glass: keep the search fields under feed titles and in threads, hide them until you pull down, or turn them off ([#1899](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1899): @IllIIllIllIllII, building on [#1660](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1660): @Dragooon)
+- Add **Customize Editor Toolbar** under **Settings > Apollo Reborn > Interface**: put the buttons above the keyboard in any order and hide the ones you never use, on Liquid Glass and the classic look ([#1952](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1952): @icpryde)
+- Keep subreddits, multireddits, Popular and All in **Floating Tabs** as well as posts, with up to 8 tabs instead of 5; turn them on under **Settings > Apollo Reborn > Posts & Feeds**. Match thread tabs show both teams' logos, and **Show Outside Apollo** (off by default, iOS 17 and later, not in No Extensions) lists your tabs in the Dynamic Island and on the Lock Screen ([#1959](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1959): @icpryde, #121: @paradoxally)
+- Hold a video in a large feed post to open it in **Picture in Picture**, with **Enable In-App PiP** on (it's off by default), and keep watching while you scroll and read other posts. **Settings > General > Picture-in-Picture** has new options for its sound and for returning the video to its post, and YouTube videos can use the system window with **Enable PiP When Leaving App** on ([#1927](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1927): @icpryde, building on [#1860](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1860) and [#1861](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1861): @cachrisman)
+- Add a **Reborn Themes** section to **Settings > Appearance > Theme Manager**. The Holiday extras moved there from Interface > Special, with one switch for all of them and a slider for how much snow falls ([#1936](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1936): @icpryde, #121: @paradoxally)
+- Add six more **Holiday** options, all off by default: festive **Post Action Buttons**, **Crystal Loader**, **Candy Cane Threads**, **Peppermint Jump Button**, **Holly Flairs**, and **Lights & Ornaments** for the Subreddits list ([#1941](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1941): @IllIIllIllIllII)
+- Hold •••, Sort and other navigation buttons, or the feed title, then **slide to a row and let go** to pick it, as in iOS menus, on Liquid Glass ([#1921](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1921): @icpryde)
+- Put **snow** on the buttons beside the tabs on the **iPhone Duo** too, with Snow on Tab Bar on ([#1905](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1905): @IllIIllIllIllII)
+
+### Fixes
+
+- Stop the short **freeze** each time a feed loads more posts, which grew longer the further you scrolled. In simulator tests with about 1,000 posts, the longest frame fell from **118 ms to 45 ms** ([#1926](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1926): @icpryde)
+- Smooth out **scrolling** with **Profile Picture Tab Icon** on, instead of redrawing the tab bar's picture for every author that scrolls past ([#1957](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1957): @icpryde)
+- Fix a **crash** when tapping a comment to collapse it ([#1964](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1964): @icpryde)
+- Upload **photos in comments** to Reddit again, instead of failing with "Error Uploading Album" ([#1934](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1934): @EricKirschenmann)
+- Keep the picture moving when the first **video** starts on a very fast connection, instead of it freezing for a second or two while the sound plays on ([#1963](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1963): @icpryde)
+- Hide the clock and battery over **fullscreen photos and videos** while a floating tab or the Picture in Picture card is open, so they no longer cover the close button and block taps on it (#123: @paradoxally)
+- Keep a fullscreen **video** playing after you slide to another part of it, instead of it sometimes staying paused or jumping back to near the start ([#1954](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1954): @icpryde)
+- Bring back **Download Video…** in the menu you get by holding a video ([#1917](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1917): @Thetromboneman1)
+- Play **streamain** clips in the feed again, which covers most goal clips on r/soccer, and add streamff.top ([#1968](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1968): @icpryde)
+- Show a comment's **GIF** right after you post it, instead of only after a refresh ([#1938](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1938): @icpryde)
+- Keep **spoilers** you've revealed visible in Share as Image and Select Text ([#1890](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1890): @Thetromboneman1)
+- Unmute videos in **Gallery View** and in the iPhone Duo's post column when you press a volume button ([#1932](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1932): @icpryde)
+- Cover the app with the **Face ID lock** the first time you leave it after turning the lock on, instead of briefly showing the feed ([#1931](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1931): @icpryde)
+- Stop **blocked analytics** from holding Apollo open in the background, which could make iOS close it soon after you left ([#1962](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1962): @icpryde)
+- Keep the list of **subreddits you moderate**, and the mod tools that depend on it, when a refresh fails ([#1928](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1928): @icpryde)
+- Leave **Filtered Subreddits** out of **For You** ([#1924](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1924): @icpryde)
+- Keep NSFW posts spread out in **All+**, instead of a long run of them at once ([#1933](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1933): @icpryde)
+- Suggest subreddits in the **Search tab** when you paste or dictate a whole word ([#1923](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1923): @icpryde)
+- Dim the titles of **read posts** in every gallery theme ([#1900](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1900): @icpryde)
+- Forget a post's comment count when you remove it from **Recently Read**, so it no longer shows new comments ([#1945](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1945): @IllIIllIllIllII, #121: @paradoxally)
+- Hide the tab bar on the first scroll down from the top with **Hide Bars on Scroll** set to Left or Right ([#1920](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1920): @IllIIllIllIllII)
+- Animate opening and closing a multireddit in the **Subreddits list** again, and keep the favorite star on the right when the bars hide ([#1914](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1914), [#1909](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1909): @icpryde, building on [#1741](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1741): @ayelvs)
+- Pause **Snowfall** over the photo picker, the Files picker and the share sheet, so they take taps again, and over Gallery View ([#1902](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1902), [#1944](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1944): @IllIIllIllIllII, [#1915](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1915): @EricKirschenmann)
+- Clear the **new app icon** dots once you've opened the icon's pack, and stop asking about the app icon after every update ([#1948](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1948): @icpryde)
+- Wrap long titles in **settings** with a number field, instead of running them under the number, and close the keyboard when you tap outside the field ([#1940](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1940): @icpryde, @AcornElf)
+- Show sharp subreddit icons, banners and images in text with **Use GraphQL (Beta)** on, and retry when loading more replies fails ([#1929](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1929), [#1937](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1937): @DeltAndy123)
+- Show whole, evenly spaced icons on the **iPad** with **Icon-Only Tab Bar** on and Liquid Glass off, and bring the names back when you turn it off ([#1922](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1922): @icpryde)
+- Stop post and comment text from flashing on the **Mac** when the window gains or loses focus ([#1956](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1956): @icpryde)
+- Keep your place in feeds and comments on the **iPhone Duo** when you fold it or come back to the app ([#1942](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1942): @Tokahiro, [#1925](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1925): @icpryde)
+- Center loading spinners on the folded **iPhone Duo**, and keep the tab labels and the Back button's glass after using the side rail ([#1943](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1943), [#1919](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1919), [#1918](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1918): @IllIIllIllIllII)
+
 ## [v4.8.0] - 2026-12-14
 
 ### Important
@@ -1950,6 +2000,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.9.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.8.0...v1.15.11_4.9.0
 [v4.8.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.7.0...v1.15.11_4.8.0
 [v4.7.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.3...v1.15.11_4.7.0
 [v4.6.3]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.2...v1.15.11_4.6.3

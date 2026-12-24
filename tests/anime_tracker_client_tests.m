@@ -101,7 +101,10 @@ static void WaitFor(BOOL (^done)(void)) {
     while (!done() && end.timeIntervalSinceNow > 0) {
         [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
     }
-    Check(done(), @"an answer came");
+    if (done()) return;
+    // A late answer could still write what the caller is about to read.
+    fprintf(stderr, "FAIL: no answer came in time\n");
+    exit(1);
 }
 
 static ApolloAnimeMedia *Media(void) {

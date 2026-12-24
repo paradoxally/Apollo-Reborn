@@ -96,7 +96,11 @@ static NSError *Download(NSString *code) {
     } completion:^(NSError *error) { result = error; done = YES; }];
     NSDate *end = [NSDate dateWithTimeIntervalSinceNow:20];
     while (!done && end.timeIntervalSinceNow > 0) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
-    Check(done, @"the download ended");
+    if (!done) {
+        // A late ending could still write the result returned below.
+        fprintf(stderr, "FAIL: the download didn't end in time\n");
+        exit(1);
+    }
     (void)download;
     return result;
 }

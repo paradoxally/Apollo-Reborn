@@ -212,10 +212,11 @@ static const ApolloWhatsNewItemEntry kWhatsNewItems[] = {
     { "4.8.0", "snowflake", "Holiday Extras", "Snowfall, snow on the tab bar and festive tab icons, in Interface > Special." },
     { "4.8.0", "gift.fill", "Christmas Icons", "Eight new app icons join Helios and Apollo Classics." },
     { "4.8.0", "sparkles", "What's New Anytime", "Reopen this sheet from Settings, with each version's full release notes." },
-    { "4.9.0", "magnifyingglass", "Search Bars", "On Liquid Glass, keep the search bars, hide them until you pull down, or turn them off." },
+    { "4.9.0", "globe", "Apollo in Your Language", "Menus and settings now follow your iPhone's language. Pick another one in Apollo Reborn > Language." },
+    { "4.9.0", "play.rectangle.fill", "YouTube in the Post", "Pick Play in Post in General > Open in App to watch videos right where they are." },
     { "4.9.0", "pin.fill", "More Floating Tabs", "Keep subreddits as well as posts, up to eight at once. Turn them on in Posts & Feeds." },
     { "4.9.0", "pip.fill", "Picture in Picture", "Turn on In-App PiP, then hold a video in a large post to keep watching as you scroll." },
-    { "4.9.0", "slider.horizontal.3", "Your Editor Toolbar", "Reorder or hide the buttons above the keyboard, in Apollo Reborn > Interface." },
+    { "4.9.0", "slider.horizontal.3", "Your Editor Toolbar", "Translate what you wrote before posting, and reorder or hide the buttons above the keyboard." },
     { "4.9.0", "snowflake", "Reborn Themes", "The Holiday extras moved to Theme Manager, with six more to try." },
 };
 

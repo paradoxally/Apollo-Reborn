@@ -8,10 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Important
 
+- **Apollo now shows its menus, settings, buttons and alerts in your iPhone's language.** To keep English or use another language, pick it under **Settings > Apollo Reborn > Language**. Posts and comments stay as they were written. Twelve languages are included, Google translates 34 more when you pick one, and some of the newest screens are still in English ([#1961](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1961): @icpryde, #124: @paradoxally)
 - **Deleted comments are now looked up only for the posts you ask for.** "Always Show" is gone. With **Settings > Apollo Reborn > Comments > Deleted Comments** on, pick **Show Deleted Comments** from a post's ••• menu. If you used Always Show, the setting stays on, and when the archive it relies on is down, Apollo now says so ([#1955](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1955): @icpryde)
 
 ### Features
 
+- Play **YouTube** videos right in the post: pick **Play in Post** under **Settings > General > Open in App > YouTube**. The video moves to the top of the page when you open the comments, and to the Picture in Picture card when you scroll past it there with **Enable In-App PiP** on. Your current choice stays until you change it ([#1965](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1965): @icpryde)
+- Translate your own comment before posting it with a **Translate** button above the keyboard, or a post title with **Translate To…** in its edit menu (iOS 16 and later). Pick the engine or turn it off under **Settings > General > Translation** ([#1949](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1949): @icpryde)
 - Add a **Search Bars** setting under **Settings > Apollo Reborn > Interface** for Liquid Glass: keep the search fields under feed titles and in threads, hide them until you pull down, or turn them off ([#1899](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1899): @IllIIllIllIllII, building on [#1660](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1660): @Dragooon)
 - Add **Customize Editor Toolbar** under **Settings > Apollo Reborn > Interface**: put the buttons above the keyboard in any order and hide the ones you never use, on Liquid Glass and the classic look ([#1952](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1952): @icpryde)
 - Keep subreddits, multireddits, Popular and All in **Floating Tabs** as well as posts, with up to 8 tabs instead of 5; turn them on under **Settings > Apollo Reborn > Posts & Feeds**. Match thread tabs show both teams' logos, and **Show Outside Apollo** (off by default, iOS 17 and later, not in No Extensions) lists your tabs in the Dynamic Island and on the Lock Screen ([#1959](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1959): @icpryde, #121: @paradoxally)
@@ -19,6 +22,7 @@ All notable changes to this project will be documented in this file.
 - Add a **Reborn Themes** section to **Settings > Appearance > Theme Manager**. The Holiday extras moved there from Interface > Special, with one switch for all of them and a slider for how much snow falls ([#1936](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1936): @icpryde, #121: @paradoxally)
 - Add six more **Holiday** options, all off by default: festive **Post Action Buttons**, **Crystal Loader**, **Candy Cane Threads**, **Peppermint Jump Button**, **Holly Flairs**, and **Lights & Ornaments** for the Subreddits list ([#1941](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1941): @IllIIllIllIllII)
 - Hold •••, Sort and other navigation buttons, or the feed title, then **slide to a row and let go** to pick it, as in iOS menus, on Liquid Glass ([#1921](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1921): @icpryde)
+- Add **Anime Lookup** under **Settings > Apollo Reborn**, off by default: **Look Up Anime** in a post's ••• menu finds the series the post is about, so you can open it or add it to your AniList, MyAnimeList or Kitsu list. Signing in to MyAnimeList needs a Client ID that you create on its site ([#1939](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1939): @icpryde)
 - Put **snow** on the buttons beside the tabs on the **iPhone Duo** too, with Snow on Tab Bar on ([#1905](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1905): @IllIIllIllIllII)
 
 ### Fixes
@@ -30,6 +34,7 @@ All notable changes to this project will be documented in this file.
 - Keep the picture moving when the first **video** starts on a very fast connection, instead of it freezing for a second or two while the sound plays on ([#1963](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1963): @icpryde)
 - Hide the clock and battery over **fullscreen photos and videos** while a floating tab or the Picture in Picture card is open, so they no longer cover the close button and block taps on it (#123: @paradoxally)
 - Keep a fullscreen **video** playing after you slide to another part of it, instead of it sometimes staying paused or jumping back to near the start ([#1954](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1954): @icpryde)
+- Stop the feed from showing through for a moment when a **YouTube** video opens in the classic player, and mark a post read when its X link opens through Nitter or in another app ([#1965](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1965): @icpryde)
 - Bring back **Download Video…** in the menu you get by holding a video ([#1917](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1917): @Thetromboneman1)
 - Play **streamain** clips in the feed again, which covers most goal clips on r/soccer, and add streamff.top ([#1968](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1968): @icpryde)
 - Show a comment's **GIF** right after you post it, instead of only after a refresh ([#1938](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1938): @icpryde)
@@ -53,6 +58,7 @@ All notable changes to this project will be documented in this file.
 - Stop post and comment text from flashing on the **Mac** when the window gains or loses focus ([#1956](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1956): @icpryde)
 - Keep your place in feeds and comments on the **iPhone Duo** when you fold it or come back to the app ([#1942](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1942): @Tokahiro, [#1925](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1925): @icpryde)
 - Center loading spinners on the folded **iPhone Duo**, and keep the tab labels and the Back button's glass after using the side rail ([#1943](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1943), [#1919](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1919), [#1918](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1918): @IllIIllIllIllII)
+- Show the whole word "Multireddit" in the title on the **iPhone Duo**, instead of cutting it off ([#1973](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1973): @icpryde)
 
 ## [v4.8.0] - 2026-12-14
 

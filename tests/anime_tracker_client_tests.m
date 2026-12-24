@@ -12,6 +12,7 @@
 
 UIWindow *ApolloKeyWindow(void) { return nil; }
 NSArray<UIWindow *> *ApolloAllWindows(void) { return @[]; }
+BOOL ApolloVerboseLoggingEnabled = NO;
 void ApolloLogEmit(__unused os_log_type_t type, __unused NSString *format, ...) {}
 
 static int sChecks = 0, sFailures = 0;

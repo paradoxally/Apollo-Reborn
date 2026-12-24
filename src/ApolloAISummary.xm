@@ -2151,7 +2151,7 @@ static NSAttributedString *ApolloAISummaryAttributedText(NSString *title,
         // existed fall back to "AI-generated".
         NSString *generator = modelLabel.length > 0 ? modelLabel : @"AI-generated";
         NSString *caption = (!isPost && sourceCount > 0)
-            ? [NSString stringWithFormat:@"\n\n%@ · based on %lu representative comments · may be inaccurate",
+            ? [NSString stringWithFormat:@"\n\n%@ · Based on %lu representative comments · may be inaccurate",
                                          generator, (unsigned long)sourceCount]
             : [NSString stringWithFormat:@"\n\n%@ · may be inaccurate", generator];
         [result appendAttributedString:[[NSAttributedString alloc] initWithString:caption

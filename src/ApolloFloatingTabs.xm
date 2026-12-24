@@ -1383,6 +1383,13 @@ static NSArray<NSString *> *ApolloFTBadgeLettersForTitles(NSArray<NSString *> *t
     }
 }
 
+// A download can land after its last tab closed, so nothing unworn is kept.
+- (void)keepImage:(UIImage *)image forKey:(NSString *)key in:(NSMutableDictionary<NSString *, UIImage *> *)images {
+    images[key] = image;
+    [self dropUnusedImages];
+    [self refreshAllIdentities];
+}
+
 - (void)refreshAllIdentities {
     for (ApolloFloatingTab *tab in self.tabs) [self refreshIdentityForTab:tab];
 }
@@ -1487,8 +1494,7 @@ static NSArray<NSString *> *ApolloFTBadgeLettersForTitles(NSArray<NSString *> *t
             ApolloLog(@"[FloatingTabs] Crests: image fetch failed (attempt %ld)", (long)weakTab.crestAttempts);
             return;
         }
-        strongSelf.crestFaces[key] = face;
-        [strongSelf refreshAllIdentities];
+        [strongSelf keepImage:face forKey:key in:strongSelf.crestFaces];
     };
     ApolloBoundedDataCompletion homeDone = ^(NSData *data, __unused NSHTTPURLResponse *response, __unused NSError *error) {
         homeImage = data ? [UIImage imageWithData:data] : nil;
@@ -1528,8 +1534,7 @@ static NSArray<NSString *> *ApolloFTBadgeLettersForTitles(NSArray<NSString *> *t
             [innerSelf.iconFetchesInFlight removeObject:key];
             UIImage *image = data ? [UIImage imageWithData:data] : nil;
             if (!image) return;
-            innerSelf.icons[key] = image;
-            [innerSelf refreshAllIdentities];
+            [innerSelf keepImage:image forKey:key in:innerSelf.icons];
         });
     }];
 }
@@ -1551,8 +1556,7 @@ static NSArray<NSString *> *ApolloFTBadgeLettersForTitles(NSArray<NSString *> *t
         [strongSelf.thumbFetchesInFlight removeObject:urlString];
         UIImage *image = data ? [UIImage imageWithData:data] : nil;
         if (!image) return; // face falls back to the subreddit icon
-        strongSelf.thumbs[urlString] = image;
-        [strongSelf refreshAllIdentities];
+        [strongSelf keepImage:image forKey:urlString in:strongSelf.thumbs];
     });
 }
 

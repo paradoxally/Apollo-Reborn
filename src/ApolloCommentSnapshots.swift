@@ -35,6 +35,14 @@ private func apolloFilterCommentSnapshots(_ data: Data, _ removes: (String) -> B
     return (filtered, removed)
 }
 
+private func apolloSaveCommentSnapshots(_ data: Data) {
+    if data == Data("[]".utf8) {
+        UserDefaults.standard.removeObject(forKey: apolloCommentSnapshotsKey)
+    } else {
+        UserDefaults.standard.set(data, forKey: apolloCommentSnapshotsKey)
+    }
+}
+
 private func apolloReplaceCommentSnapshots<Snapshots: Codable>(
     _ current: Snapshots,
     _ storage: UnsafeMutableRawPointer,
@@ -49,7 +57,7 @@ private func apolloReplaceCommentSnapshots<Snapshots: Codable>(
     storage.assumingMemoryBound(to: Snapshots.self).pointee = replacement
     // Apollo only writes defaults when it saves a snapshot. The filtered JSON
     // just decoded as its own type, so it loads back the same way.
-    UserDefaults.standard.set(result.data, forKey: apolloCommentSnapshotsKey)
+    apolloSaveCommentSnapshots(result.data)
     return result.removed
 }
 
@@ -74,10 +82,9 @@ public func ApolloSwiftRemoveCommentSnapshots(
     }
 
     guard let tracker else {
-        let defaults = UserDefaults.standard
-        guard let data = defaults.data(forKey: apolloCommentSnapshotsKey) else { return 0 }
+        guard let data = UserDefaults.standard.data(forKey: apolloCommentSnapshotsKey) else { return 0 }
         guard let result = apolloFilterCommentSnapshots(data, removes) else { return -1 }
-        if result.removed > 0 { defaults.set(result.data, forKey: apolloCommentSnapshotsKey) }
+        if result.removed > 0 { apolloSaveCommentSnapshots(result.data) }
         return result.removed
     }
     let object = Unmanaged<AnyObject>.fromOpaque(tracker).takeUnretainedValue()

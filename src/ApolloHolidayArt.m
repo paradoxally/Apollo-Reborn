@@ -1,4 +1,5 @@
 #import "ApolloHolidayArt.h"
+#import "ApolloCommon.h"
 
 // Art for the Holiday page's effects. Path data and colors come from the
 // design board ("Holiday effects options"). Every icon lives in a
@@ -562,7 +563,10 @@ CGSize ApolloHolidayTallCanvas(ApolloHolidayIcon icon, CGSize size) {
 static NSCache<NSString *, UIImage *> *ApolloHolidayImageCache(void) {
     static NSCache *cache;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{ cache = [NSCache new]; });
+    dispatch_once(&once, ^{
+        cache = [NSCache new];
+        cache.totalCostLimit = 8 * 1024 * 1024;
+    });
     return cache;
 }
 
@@ -584,7 +588,7 @@ static UIImage *ApolloHolidayRenderButton(ApolloHolidayIcon icon, CGSize canvas,
     }];
     // Full color: never tinted by a template rendering.
     image = [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
-    [ApolloHolidayImageCache() setObject:image forKey:key];
+    [ApolloHolidayImageCache() setObject:image forKey:key cost:ApolloImageByteCost(image)];
     return image;
 }
 
@@ -626,7 +630,7 @@ UIImage *ApolloHolidaySwipeImage(ApolloHolidayIcon icon, CGSize canvas, BOOL und
         CGContextEndTransparencyLayer(ctx);
     }];
     image = [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
-    [ApolloHolidayImageCache() setObject:image forKey:key];
+    [ApolloHolidayImageCache() setObject:image forKey:key cost:ApolloImageByteCost(image)];
     return image;
 }
 
@@ -663,7 +667,7 @@ UIImage *ApolloHolidayCrystalImageWithArms(CGFloat side, NSInteger arms) {
         CGContextSetFillColorWithColor(ctx, ice.CGColor);
         CGContextFillEllipseInRect(ctx, CGRectMake(10.8, 10.8, 2.4, 2.4));
     }];
-    [ApolloHolidayImageCache() setObject:image forKey:key];
+    [ApolloHolidayImageCache() setObject:image forKey:key cost:ApolloImageByteCost(image)];
     return image;
 }
 
@@ -798,7 +802,7 @@ UIImage *ApolloHolidayOrnamentImage(CGSize canvas, BOOL lit, NSUInteger color) {
         CGContextFillPath(ctx);
     }];
     image = [image imageWithRenderingMode:lit ? UIImageRenderingModeAlwaysOriginal : UIImageRenderingModeAlwaysTemplate];
-    [ApolloHolidayImageCache() setObject:image forKey:key];
+    [ApolloHolidayImageCache() setObject:image forKey:key cost:ApolloImageByteCost(image)];
     return image;
 }
 

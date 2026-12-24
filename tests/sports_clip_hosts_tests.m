@@ -57,9 +57,11 @@ static BOOL ProbeSync(NSURL *url, NSTimeInterval *elapsed) {
         result = ok;
         dispatch_semaphore_signal(done);
     });
-    dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC));
+    BOOL timedOut = dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC)) != 0;
     if (elapsed) *elapsed = -[start timeIntervalSinceNow];
-    return result;
+    // A failed probe also returns NO, so a hang has to fail the run by itself.
+    Check(!timedOut, [NSString stringWithFormat:@"the probe of %@ finished", url]);
+    return timedOut ? NO : result;
 }
 
 int main(int argc, const char *argv[]) {

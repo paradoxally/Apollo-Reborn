@@ -46,7 +46,7 @@ int main(void) {
         NSSet *protected = [NSSet setWithArray:@[
             UDKeyRedditClientId, UDKeyRedditClientSecret, UDKeyPerAccountCredentials,
             UDKeyLiquidGlassEnabled, UDKeyCrashCaptureEnabled, UDKeyDisableUsageHeartbeat,
-            UDKeyEnableAISummaries, UDKeyEnableBulkTranslation, UDKeyShowDeletedComments,
+            UDKeyEnableAISummaries, UDKeyEnableBulkTranslation, UDKeyPassiveDeletedComments,
             UDKeyWebJSONEnabled, UDKeyUseModernRedditChat, UDKeyUseModernRedditModmail,
             UDKeyUnmuteFeedVideos, UDKeyNSFWBlurOverride, UDKeyPerAccountFavoritesEnabled,
             UDKeyTabBarSwipeNavigation, UDKeyAutomaticBackupsEnabled,

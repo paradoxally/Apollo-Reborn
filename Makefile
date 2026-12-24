@@ -70,6 +70,9 @@ KSCRASH_FILES := \
 # ApolloInsetCardLists.xm must stay after ipad/ApolloPaneContent.xm so its ASTableView
 # constrainedSizeForNodeAtIndexPath: hook is outermost: PaneContent subtracts the safe
 # area from the width it gets, and a card's width already excludes it.
+# ApolloHolidayButtons.xm and ApolloHolidayEffects.xm must stay before
+# ApolloThemeRuntime.xm and ApolloFlairColors.xm: those modules' ASImageNode and
+# flair hooks are outermost and step aside for the holiday art.
 ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloClasses.m \
     $(SRC_DIR)/ApolloFoundationModels.swift \
@@ -83,6 +86,10 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloWhatsNewChristmas.m \
     $(SRC_DIR)/ApolloSnow.m \
     $(SRC_DIR)/ApolloHolidaySnow.xm \
+    $(SRC_DIR)/ApolloRebornThemes.m \
+    $(SRC_DIR)/ApolloHolidayTheme.m \
+    $(SRC_DIR)/settings/ApolloHolidayThemeViewController.m \
+    $(SRC_DIR)/settings/ApolloSettingsSlider.m \
     $(WHATS_NEW_GEN_M) \
     $(SRC_DIR)/Tweak.xm \
     $(SRC_DIR)/ApolloCommon.m \
@@ -107,11 +114,13 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloDuoSubsChromeHooks.xm \
     $(SRC_DIR)/ApolloProfilePagination.xm \
     $(SRC_DIR)/ApolloListEmptyState.xm \
+    $(SRC_DIR)/ApolloSpinnerSafeArea.xm \
     $(SRC_DIR)/ApolloGatedSubreddit.m \
     $(SRC_DIR)/ApolloShowHiddenPosts.m \
     $(SRC_DIR)/ApolloShowHiddenPostsHooks.xm \
     $(SRC_DIR)/ApolloShowHiddenPostsSettings.xm \
     $(SRC_DIR)/ApolloEmptyFeedNextPage.xm \
+    $(SRC_DIR)/ApolloPredictionsRegexReuse.xm \
     $(SRC_DIR)/ApolloPasscodeLockPrompt.xm \
     $(SRC_DIR)/ApolloWebTextDecoding.m \
     $(SRC_DIR)/ApolloNitterInstances.m \
@@ -208,13 +217,18 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloNewVideoPost.xm \
     $(SRC_DIR)/ApolloPhotoPostComposerScrollFix.xm \
     $(SRC_DIR)/ApolloMarkdownToolbarGif.xm \
+    $(SRC_DIR)/ApolloNativeGiphyComment.m \
     $(SRC_DIR)/ApolloComposerToolbarTint.xm \
     $(SRC_DIR)/ApolloKeyboardGlassInset.xm \
     $(SRC_DIR)/ApolloComposerGlassToolbar.xm \
     $(SRC_DIR)/ApolloComposerLayout.xm \
     $(SRC_DIR)/ApolloComposerMentionGuard.xm \
     $(SRC_DIR)/ApolloPostComposerStyle.xm \
+    $(SRC_DIR)/ApolloEditorToolbar.xm \
+    $(SRC_DIR)/ApolloEditorToolbarLayout.m \
     $(SRC_DIR)/ApolloMarkdownBodyCleanup.xm \
+    $(SRC_DIR)/ApolloSpoilerReveal.m \
+    $(SRC_DIR)/ApolloSpoilerRevealCopies.xm \
     $(SRC_DIR)/ApolloGiphyClient.m \
     $(SRC_DIR)/GiphyPickerViewController.m \
     $(SRC_DIR)/ApolloCommentVoteInsights.m \
@@ -235,6 +249,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloMediaAutoplay.m \
     $(SRC_DIR)/ApolloVideoVisibility.m \
     $(SRC_DIR)/ApolloCommentsCollapse.xm \
+    $(SRC_DIR)/ApolloListRowTap.xm \
     $(SRC_DIR)/ApolloCommentHeaderLayout.xm \
     $(SRC_DIR)/ApolloMaintainerTint.m \
     $(SRC_DIR)/ApolloFindInComments.xm \
@@ -259,10 +274,15 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloLiquidGlass.xm \
     $(SRC_DIR)/ApolloFrameRate.m \
     $(SRC_DIR)/ApolloNavigationActions.xm \
+    $(SRC_DIR)/ApolloNavigationMenuHold.m \
     $(SRC_DIR)/ApolloNavigationTitlePresentation.xm \
     $(SRC_DIR)/ApolloTabBarTitles.xm \
     $(SRC_DIR)/ApolloTabBarStyle.xm \
     $(SRC_DIR)/ApolloHolidayTabIcons.xm \
+    $(SRC_DIR)/ApolloHolidayArt.m \
+    $(SRC_DIR)/ApolloHolidayButtons.xm \
+    $(SRC_DIR)/ApolloHolidayEffects.xm \
+    $(SRC_DIR)/ApolloHolidayLights.xm \
     $(SRC_DIR)/ApolloScrollEdgePopFix.xm \
     $(SRC_DIR)/ApolloInterruptibleNavTransition.xm \
     $(SRC_DIR)/ApolloSystemBackSwipeGuard.xm \
@@ -323,6 +343,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloSavedItemsDeduplicator.m \
     $(SRC_DIR)/ApolloSavedCategories.xm \
     $(SRC_DIR)/ApolloSwiftIvarBridge.swift \
+    $(SRC_DIR)/ApolloCommentSnapshots.swift \
     $(SRC_DIR)/ApolloUserFlair.xm \
     $(SRC_DIR)/ApolloOwnCommentFlair.xm \
     $(SRC_DIR)/ApolloFlairColors.xm \
@@ -354,6 +375,8 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloVideoUnmute.xm \
     $(SRC_DIR)/ApolloFeedVideoScrubber.xm \
     $(SRC_DIR)/ApolloFeedVideoScrolling.xm \
+    $(SRC_DIR)/ApolloVideoStartBuffer.m \
+    $(SRC_DIR)/ApolloVideoStartBufferHooks.xm \
     $(SRC_DIR)/ApolloForwardSwipeExpiry.xm \
     $(SRC_DIR)/ApolloForwardSwipeCancellation.xm \
     $(SRC_DIR)/ApolloVideoSwipeFix.xm \
@@ -361,12 +384,18 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloVideoHoldSpeed.xm \
     $(SRC_DIR)/ApolloYouTubePlayback.m \
     $(SRC_DIR)/ApolloYouTubeCaptions.xm \
+    $(SRC_DIR)/ApolloYouTubePiP.xm \
     $(SRC_DIR)/ApolloPictureInPicture.xm \
+    $(SRC_DIR)/ApolloPiPPolicy.m \
     $(SRC_DIR)/ApolloScrollToTop.xm \
     $(SRC_DIR)/ApolloScrollDragHandoff.xm \
     $(SRC_DIR)/ApolloInboxCommentScroll.xm \
     $(SRC_DIR)/ApolloFloatingTabs.xm \
     $(SRC_DIR)/ApolloFloatingTabsCrests.m \
+    $(SRC_DIR)/ApolloFloatingTabsCrestFace.m \
+    $(SRC_DIR)/ApolloFloatingTabsActivity.swift \
+    $(SRC_DIR)/ApolloFloatingTabsFaceStrip.swift \
+    widgets/Sources/FloatingTabsActivity.swift \
     $(SRC_DIR)/ApolloMediaPreviewErrorFix.xm \
     $(SRC_DIR)/ApolloRedgifsMissingDuration.m \
     $(SRC_DIR)/ApolloRedgifsFailureReason.m \
@@ -405,6 +434,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloJumpBarSuggestionTint.xm \
     $(SRC_DIR)/ApolloJumpBarTitle.xm \
     $(SRC_DIR)/ApolloSubredditSwitcherSheet.xm \
+    $(SRC_DIR)/ApolloSubredditSwitcherHold.xm \
     $(SRC_DIR)/ApolloSearchHeaderOverlapFix.xm \
     $(SRC_DIR)/ApolloSearchTabFixes.xm \
     $(SRC_DIR)/ApolloSearchLandingViewController.m \
@@ -476,6 +506,8 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/settings/ApolloSubredditLayoutViewController.m \
     $(SRC_DIR)/settings/ApolloSubredditSectionsViewController.m \
     $(SRC_DIR)/settings/ApolloActionMenuSettingsViewController.m \
+    $(SRC_DIR)/settings/ApolloEditorToolbarSettingsViewController.m \
+    $(SRC_DIR)/settings/ApolloReorderItemCell.m \
     $(SRC_DIR)/settings/ApolloAISettingsViewController.m \
     $(SRC_DIR)/settings/ApolloDeletedCommentsSettingsViewController.m \
     $(SRC_DIR)/settings/ApolloKagiSessionLinkViewController.m \
@@ -544,6 +576,9 @@ endif
 # ApolloAppleTranslation.swift) only exists on iOS 18.0+. Weak-link it so the tweak still
 # loads on older iOS, where the Apple provider is gated off at runtime.
 ApolloReborn_LDFLAGS += -weak_framework Translation
+# widgets/Sources/FloatingTabsActivity.swift is compiled into the tweak and the
+# widget extension; only the tweak has to weak-link what it imports.
+ApolloReborn_SWIFTFLAGS += -DAPOLLO_TWEAK
 ApolloReborn_CFLAGS = -fobjc-arc -Wno-error=unguarded-availability-new -Wno-error=deprecated-declarations -Wno-module-import-in-extern-c -I$(THEOS_PROJECT_DIR)/$(SRC_DIR) -I$(THEOS_PROJECT_DIR)/liquid-glass/generated -I$(THEOS_PROJECT_DIR)/$(THEME_GALLERY_DIR)/generated -I$(THEOS_PROJECT_DIR)/$(WHATS_NEW_DIR)/generated -I$(THEOS_PROJECT_DIR)/$(MODULES_DIR) -I$(THEOS_PROJECT_DIR)/$(SSZIPARCHIVE_DIR) -I$(THEOS_PROJECT_DIR)/$(SSZIPARCHIVE_DIR)/minizip -DHAVE_ARC4RANDOM_BUF -DHAVE_ICONV -DHAVE_INTTYPES_H -DHAVE_PKCRYPT -DHAVE_STDINT_H -DHAVE_WZAES -DHAVE_ZLIB -DZLIB_COMPAT
 
 # KSCrash include paths (public `include/` dirs plus module roots for private

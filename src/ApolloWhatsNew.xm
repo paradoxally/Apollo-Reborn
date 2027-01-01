@@ -54,7 +54,7 @@
 static NSString *ApolloWhatsNewCurrentVersion(void);
 
 // The version whose seasonal look the sheet wears: the installed one. Sim
-// builds can pose as another release (SIMCTL_CHILD_APOLLO_WHATS_NEW_LOOK=4.3.1)
+// builds can pose as another release (SIMCTL_CHILD_APOLLO_WHATS_NEW_LOOK=4.10.0)
 // to try a look whose release isn't prepared yet; the highlights stay the
 // installed version's.
 static NSString *ApolloWhatsNewLookVersion(void) {
@@ -168,7 +168,7 @@ static const CGFloat kScrolledBottomClearance = kBottomFadeHeight - kContinueBut
     // sleigh flying through.
     _christmas = ApolloWhatsNewChristmasWantedForVersion(ApolloWhatsNewLookVersion());
     _snowy = ApolloWhatsNewSnowWantedForVersion(ApolloWhatsNewLookVersion()) || _christmas;
-    // 4.3.1 only: a New Year's look (ApolloWhatsNewNewYear.m), the fireworks
+    // 4.10.0 only: a New Year's look (ApolloWhatsNewNewYear.m), the fireworks
     // from Messages behind the text, with their sound and haptics. Their sparks only
     // show against a dark sky, so the sheet is dark for anyone who gets them.
     _newYear = ApolloWhatsNewNewYearWantedForVersion(ApolloWhatsNewLookVersion()) && ApolloWhatsNewFireworksAvailable();

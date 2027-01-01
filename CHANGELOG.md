@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v4.10.0] - 2027-01-01
+
+### Features
+
+- Give each **saved category** a color and a symbol under **Settings > General > Saved Categories**, and see them on the saved marker of your posts and comments ([#1978](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1978): @DeltAndy123, [#1982](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1982): @icpryde)
+  - Move a saved post or comment to another category with **Categories** in its ••• or hold menu, or by holding the save button in the comments. Before, you could only pick one right after saving
+  - The Saved page names each item's category while it shows All Items
+- Add three **app icons**: Glitch.exe and Blueprint in Helios, and Duo in Concepts ([#2000](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2000): @IllIIllIllIllII)
+- Add **supporter badges**: Apollo Reborn's makers and supporters get a "Helios" badge and a colored name on their posts, comments and profile. Apollo downloads the list of supporters from `helios-reports.helios-ios.workers.dev` at most every 6 hours ([#2001](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2001): @icpryde)
+- Set off **fireworks** on this release's What's New for the New Year ([#2002](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2002): @IllIIllIllIllII)
+
+### Fixes
+
+- Fix **Pixel Pals** crashing Apollo, or losing the ball, when you feed your pet or start a game while another game is still going ([#2001](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2001): @icpryde)
+- Fix a crash while a **picture** loads and there isn't enough memory to draw its blurry preview ([#2001](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2001): @icpryde)
+- Open links written as **app://** on their web page, instead of a tap doing nothing and Open in Safari crashing Apollo ([#1981](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1981): @EricKirschenmann)
+- Open a video YouTube won't play in the post, such as an age-restricted one, on **YouTube** right away with **Play in Post** on, instead of stopping at an error in the classic player first ([#1980](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1980): @icpryde)
+- Keep a **message thread** open in the same place, along with what you're typing, when you fold, unfold or turn the **iPhone Duo**, instead of going back to Boxes when you close it ([#2003](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2003): @icpryde)
+- Show the conversation when you tap the **message box** with Liquid Glass off, instead of a blank page until you scroll ([#2003](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/2003): @icpryde)
+- Keep a post's **NSFW** and **Spoiler** tags clear of its picture when its flair is longer than its title, and stop cutting those flairs short ([#1986](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1986): @icpryde)
+- Keep the **search bar** when you come back from a subreddit's search results with Subreddit Headers on and Liquid Glass, instead of hiding it while the list is still filtered, and clear the search with one tap on its ⊗ ([#1988](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1988): @icpryde)
+- Close the blank gap under the search bar when you search a subreddit on an open **iPhone Duo** in landscape ([#1988](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1988): @icpryde)
+- Keep a subreddit's name centered while you type it in the **feed title** on Liquid Glass, instead of it jumping to the right once there's nothing left to suggest ([#1987](https://github.com/Apollo-Reborn/Apollo-Reborn/pull/1987): @icpryde)
+
 ## [v4.9.0] - 2026-12-24
 
 ### Important
@@ -2006,6 +2030,7 @@ There are currently a few limitations:
 ## [v1.0.0] - 2023-10-13
 - Initial release
 
+[v4.10.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.9.0...v1.15.11_4.10.0
 [v4.9.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.8.0...v1.15.11_4.9.0
 [v4.8.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.7.0...v1.15.11_4.8.0
 [v4.7.0]: https://github.com/paradoxally/Apollo-Reborn/compare/v1.15.11_4.6.3...v1.15.11_4.7.0

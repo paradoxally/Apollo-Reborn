@@ -1,13 +1,13 @@
 #import <UIKit/UIKit.h>
 
-// New Year's look for the 4.3.1 What's New sheet (January 2027): the sheet
+// New Year's look for the 4.10.0 What's New sheet (January 2027): the sheet
 // turns dark like a night sky and the fireworks from Messages (the screen
 // effect "Happy New Year!" sets off) burst behind the text, with the same
 // sound and haptics. The sound follows the ringer switch, like any sound in
 // Apollo. Only that version's sheet gets it: once after updating, and again
 // whenever it's reopened from Settings → What's New. Delete this file,
 // ApolloWhatsNewNewYear.m, the Makefile line and the calls in
-// ApolloWhatsNew.xm once 4.3.1 is no longer the current release.
+// ApolloWhatsNew.xm once 4.10.0 is no longer the current release.
 //
 // Nothing of Apple's ships with the tweak. The effect is iOS's own plug-in,
 // /System/Library/Messages/iMessageEffects/CKFireworksEffect.bundle, loaded at
@@ -26,7 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 
-// YES only for the New Year's release ("4.3.1").
+// YES only for the New Year's release ("4.10.0").
 BOOL ApolloWhatsNewNewYearWantedForVersion(NSString *version);
 
 // YES when the fireworks can be expected to play: Reduce Motion is off and iOS

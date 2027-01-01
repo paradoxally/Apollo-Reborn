@@ -1,4 +1,4 @@
-// ApolloWhatsNewNewYear — New Year's look for the 4.3.1 What's New sheet: the
+// ApolloWhatsNewNewYear — New Year's look for the 4.10.0 What's New sheet: the
 // fireworks screen effect from Messages, with its sound and haptics. See
 // ApolloWhatsNewNewYear.h for when it applies and how to remove it.
 //
@@ -34,7 +34,7 @@
 
 // The New Year's release (January 2027).
 static NSArray<NSString *> *ApolloWhatsNewNewYearVersions(void) {
-    return @[ @"4.3.1" ];
+    return @[ @"4.10.0" ];
 }
 
 BOOL ApolloWhatsNewNewYearWantedForVersion(NSString *version) {

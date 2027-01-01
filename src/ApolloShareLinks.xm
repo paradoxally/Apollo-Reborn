@@ -551,13 +551,10 @@ static BOOL ApolloTryOpenLinkPostThumbnailViaNitter(RDKLink *link) {
     return ApolloTryOpenTwitterViaNitter(url);
 }
 
-// YouTube set to Off in Open in App: a YouTube video is a web link like any
-// other, opened where "Open Links in" says instead of in Apollo's player. It goes
-// to that browser by its own scheme: a plain https open would hand the link to the
-// YouTube app when that is installed.
-static BOOL ApolloTryOpenYouTubeAsWebLink(NSURL *url) {
-    if (ApolloYouTubeCurrentOpenMode() != ApolloYouTubeOpenModeOff || !ApolloYouTubeVideoIDFromURL(url)) return NO;
-    ApolloLog(@"[ShareLinks] YouTube is off in Open in App; opening the link in the browser");
+// Opens a YouTube link where "Open Links in" says. It goes to that browser by its
+// own scheme: a plain https open would hand the link to the YouTube app when that is
+// installed. Also for a video YouTube won't play in its post (ApolloYouTubeInPost.xm).
+void ApolloOpenYouTubeLinkInBrowser(NSURL *url) {
     if ([ApolloOpenLinksInToken() isEqualToString:@"in-app-safari"]) {
         ApolloPresentInAppSafari(url);
     } else {
@@ -568,6 +565,13 @@ static BOOL ApolloTryOpenYouTubeAsWebLink(NSURL *url) {
             ApolloPresentInAppSafari(url);
         }];
     }
+}
+
+// YouTube set to Off in Open in App: a YouTube video is a web link like any other.
+static BOOL ApolloTryOpenYouTubeAsWebLink(NSURL *url) {
+    if (ApolloYouTubeCurrentOpenMode() != ApolloYouTubeOpenModeOff || !ApolloYouTubeVideoIDFromURL(url)) return NO;
+    ApolloLog(@"[ShareLinks] YouTube is off in Open in App; opening the link in the browser");
+    ApolloOpenYouTubeLinkInBrowser(url);
     return YES;
 }
 
@@ -626,6 +630,7 @@ static BOOL ApolloTryOpenInDedicatedApp(NSURL *url, void (^fallbackHandler)(void
 //   - reddit.com/media?url=<encoded> -> decoded inner URL (e.g. i.redd.it/...)
 //   - imgur.com/hyphenated-title-imageId -> imgur.com/imageId
 //   - youtube.com/shorts/<id> -> youtube.com/watch?v=<id>
+//   - app://en.wikipedia.org/... -> https://en.wikipedia.org/...
 static NSURL *ApolloNormalizeLinkURL(NSURL *url) {
     if (![url isKindOfClass:[NSURL class]]) {
         return nil;
@@ -665,7 +670,7 @@ static NSURL *ApolloNormalizeLinkURL(NSURL *url) {
         return normalizedYouTubeURL;
     }
 
-    return nil;
+    return ApolloWebURLFromAppSchemeURL(url);
 }
 
 // String variant for linkButton handlers

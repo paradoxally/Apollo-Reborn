@@ -108,6 +108,18 @@ int main(void) {
         NSData *started = [[[NSUserDefaults alloc] initWithSuiteName:kSuite] dataForKey:@"SavedItemsCategoriesDatabase"];
         CHECK([[NSJSONSerialization JSONObjectWithData:started options:0 error:NULL][@"creationDate"] isKindOfClass:NSNumber.class],
               "a database started here has the date Apollo expects");
+
+        // A category made by Apollo, on a later launch: the color it was handed is stored, a symbol isn't.
+        Clear();
+        WriteDatabase(@{ @"Old": @[ @"t3_old" ] });
+        NSDictionary *colorOnly = @{ @"Old": @{ @"color": @"112233" } };
+        [[NSUserDefaults standardUserDefaults] setObject:colorOnly forKey:UDKeySavedCategoryStyles];
+        [ApolloSavedCategoryStore reload];
+        CHECK_EQ([ApolloSavedCategoryStore colorHexForCategory:@"Old"], @"112233", "a stored color without a symbol is kept");
+        CHECK_EQ([ApolloSavedCategoryStore symbolNameForCategory:@"Old"], ApolloSavedCategoryDefaultSymbol,
+                 "a stored style without a symbol falls back to the default one");
+        CHECK_EQ([[NSUserDefaults standardUserDefaults] dictionaryForKey:UDKeySavedCategoryStyles], colorOnly,
+                 "loading it writes no symbol");
         Clear();
     }
     if (failures == 0) NSLog(@"saved category store tests passed");

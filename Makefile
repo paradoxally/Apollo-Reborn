@@ -90,6 +90,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloWhatsNewHalloween.m \
     $(SRC_DIR)/ApolloWhatsNewSnow.m \
     $(SRC_DIR)/ApolloWhatsNewChristmas.m \
+    $(SRC_DIR)/ApolloWhatsNewNewYear.m \
     $(SRC_DIR)/ApolloSnow.m \
     $(SRC_DIR)/ApolloHolidaySnow.xm \
     $(SRC_DIR)/ApolloRebornThemes.m \
@@ -186,6 +187,8 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloUserAvatars.xm \
     $(SRC_DIR)/ApolloScrapeWebView.m \
     $(SRC_DIR)/ApolloProfileSocialLinks.m \
+    $(SRC_DIR)/ApolloProfileRoles.m \
+    $(SRC_DIR)/ApolloProfileRolesBylines.xm \
     $(SRC_DIR)/ApolloBadgeBookCatalog.m \
     $(SRC_DIR)/ApolloBadgeBookScraper.m \
     $(SRC_DIR)/ApolloBadgeBookViewController.m \
@@ -351,12 +354,19 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/ApolloFastStringContains.swift \
     $(SRC_DIR)/ApolloSavedItemsDeduplicator.m \
     $(SRC_DIR)/ApolloSavedCategories.xm \
+    $(SRC_DIR)/ApolloSavedCategoryStore.m \
+    $(SRC_DIR)/ApolloSavedCategoryIcon.m \
+    $(SRC_DIR)/ApolloSavedCategoryIndicator.xm \
+    $(SRC_DIR)/ApolloSavedCategoryPill.xm \
+    $(SRC_DIR)/ApolloSavedCategoryButton.xm \
+    $(SRC_DIR)/ApolloSavedCategoryMenu.xm \
     $(SRC_DIR)/ApolloSwiftIvarBridge.swift \
     $(SRC_DIR)/ApolloCommentSnapshots.swift \
     $(SRC_DIR)/ApolloUserFlair.xm \
     $(SRC_DIR)/ApolloOwnCommentFlair.xm \
     $(SRC_DIR)/ApolloFlairColors.xm \
     $(SRC_DIR)/ApolloBoldPostTitles.xm \
+    $(SRC_DIR)/ApolloPostTitleWidth.xm \
     $(SRC_DIR)/ApolloNativeActionMenus.xm \
     $(SRC_DIR)/ApolloContextMenuPreviewTheme.xm \
     $(SRC_DIR)/ApolloPostPreviewWindowGuard.xm \
@@ -540,6 +550,7 @@ ApolloReborn_FILES = \
     $(SRC_DIR)/settings/ApolloLinkCompanionIconData.m \
     $(SRC_DIR)/settings/TranslationSettingsViewController.m \
     $(SRC_DIR)/settings/SavedCategoriesViewController.m \
+    $(SRC_DIR)/settings/ApolloSavedCategoryEditViewController.m \
     $(SRC_DIR)/TagFiltersViewController.m \
     $(SRC_DIR)/ApolloTagFilterStore.m \
     $(SRC_DIR)/ApolloFilterAddPrompt.m \

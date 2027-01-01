@@ -20,6 +20,13 @@
 static NSArray<ApolloNewSetting *> *ApolloNewSettingsListed(void) {
     return @[
         // Next release
+        // App icons: each one's pack screen lists it by name.
+        [ApolloNewSetting settingAtPath:@[ @"App Icon", @"Helios", @"Glitch.exe" ]
+                              available:^BOOL { return ApolloLiquidGlassIconListed(@"helios-glitch"); }],
+        [ApolloNewSetting settingAtPath:@[ @"App Icon", @"Helios", @"Blueprint" ]
+                              available:^BOOL { return ApolloLiquidGlassIconListed(@"helios-blueprint"); }],
+        [ApolloNewSetting settingAtPath:@[ @"App Icon", @"Concepts", @"Duo" ]
+                              available:^BOOL { return ApolloLiquidGlassIconListed(@"apollo-duo"); }],
 
         // v4.9.0
         [ApolloNewSetting settingAtPath:@[ @"Apollo Reborn", @"Interface", @"Search Bars" ]

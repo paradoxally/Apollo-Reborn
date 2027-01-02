@@ -47,7 +47,7 @@ static UIImage *ApolloComposerCircularAvatar(UIImage *src, CGFloat d, CGFloat ri
             CGFloat w = d, h = d;
             if (a > 1.0) { w = d; h = d * a; } else if (a > 0.0) { w = d / a; h = d; }
             [src drawInRect:CGRectMake((d - w) / 2.0, (d - h) / 2.0, w, h)];
-        } else { [[UIColor secondarySystemFillColor] setFill]; UIRectFill(rect); }
+        } else { [[[UIColor secondarySystemFillColor] resolvedColorWithTraitCollection:traitCollection] setFill]; UIRectFill(rect); }
     }];
 }
 
@@ -58,14 +58,15 @@ static void ApolloComposerApplyHeaderAvatar(id vc, NSString *title) {
     UIButton *titleBtn = ApolloObjectIvar(vc, "titleViewButton");
     if (![titleBtn isKindOfClass:[UIButton class]]) return;
 
-    // The avatar is a bitmap baked at the button's display scale: re-stamp it when
-    // that scale changes (e.g. the window moves to an external display). Registered
-    // once per button; the handler re-runs the title resolution for this VC.
+    // The avatar is a bitmap baked at the button's display scale, and its placeholder
+    // in the button's light or dark gray: re-stamp it when either changes (e.g. the
+    // window moves to an external display). Registered once per button; the handler
+    // re-runs the title resolution for this VC.
     if (@available(iOS 17.0, *)) {
         if (!objc_getAssociatedObject(titleBtn, &kApolloComposerScaleObservedKey)) {
             objc_setAssociatedObject(titleBtn, &kApolloComposerScaleObservedKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
             __weak id weakVC = vc;
-            [titleBtn registerForTraitChanges:@[UITraitDisplayScale.class]
+            [titleBtn registerForTraitChanges:@[UITraitDisplayScale.class, UITraitUserInterfaceStyle.class]
                                   withHandler:^(__kindof UIView *button, __unused UITraitCollection *previous) {
                 id strongVC = weakVC;
                 if (!strongVC) return;
